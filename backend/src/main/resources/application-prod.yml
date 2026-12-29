@@ -1,0 +1,22 @@
+spring:
+  mail:
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  cookie:
+    secure: ${APP_COOKIE_SECURE:true}
+    same-site: ${APP_COOKIE_SAMESITE:Lax}
+  rate-limit:
+    enabled: true
+    auth-max-requests: 20
+    auth-window-seconds: 60
+
+logging:
+  level:
+    root: INFO
+    com.cadence: INFO

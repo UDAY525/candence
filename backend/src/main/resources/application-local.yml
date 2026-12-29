@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    com.cadence: DEBUG
+    org.springframework.security: INFO
+
+app:
+  cookie:
+    secure: false
+    same-site: Lax
+  rate-limit:
+    auth-max-requests: 100
+    auth-window-seconds: 60
