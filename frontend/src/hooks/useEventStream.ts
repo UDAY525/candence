@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { apiRequest } from '../api/client';
+import { apiUrl } from '../config/env';
 import { SseTicketSchema } from '../schemas/api';
 import { useAuthStore } from '../stores/authStore';
 import { useUiStore } from '../stores/uiStore';
@@ -62,7 +63,7 @@ export function useEventStream(): StreamStatus {
         });
         if (cancelled) return;
 
-        source = new EventSource(`/api/v1/events/stream?ticket=${encodeURIComponent(ticket)}`);
+        source = new EventSource(apiUrl(`/api/v1/events/stream?ticket=${encodeURIComponent(ticket)}`));
 
         source.onopen = () => {
           if (cancelled) return;

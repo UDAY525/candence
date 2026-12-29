@@ -76,7 +76,13 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource(AppProperties props) {
         CorsConfiguration cfg = new CorsConfiguration();
-        cfg.setAllowedOrigins(props.cors().allowedOrigins() == null ? List.of() : props.cors().allowedOrigins());
+        List<String> origins = props.cors().allowedOrigins() == null
+                ? List.of()
+                : props.cors().allowedOrigins().stream()
+                        .filter(o -> o != null && !o.isBlank())
+                        .map(o -> o.trim().replaceAll("/+$", ""))
+                        .toList();
+        cfg.setAllowedOrigins(origins);
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cfg.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "X-Requested-With"));
         cfg.setAllowCredentials(true);

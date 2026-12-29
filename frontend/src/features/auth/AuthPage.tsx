@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Flame, ShieldCheck, Timer } from 'lucide-react';
 import { toast } from 'sonner';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, apiRequest } from '../../api/client';
 import {
   AuthResponseSchema,
@@ -16,13 +16,22 @@ import { CadenceLogo } from '../../components/CadenceLogo';
 type Mode = 'login' | 'register';
 
 export function AuthPage() {
-  const [mode, setMode] = useState<Mode>('login');
+  const [searchParams] = useSearchParams();
+  const initialMode: Mode = searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [timezone] = useState(() => detectTimezone());
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const param = searchParams.get('mode');
+    if (param === 'register' || param === 'login') {
+      setMode(param);
+    }
+  }, [searchParams]);
 
   const setSession = useAuthStore((s) => s.setSession);
   const navigate = useNavigate();
@@ -100,11 +109,16 @@ export function AuthPage() {
   return (
     <div className="min-h-screen cadence-sun-glow flex flex-col">
       <header className="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
-        <CadenceLogo size={34} />
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] border border-[#FDE047]/70 px-3 py-1 text-xs font-medium text-[#14261C]">
+        <Link to="/" className="hover:opacity-90 transition-opacity">
+          <CadenceLogo size={34} />
+        </Link>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] hover:bg-[#FEF08A] border border-[#FDE047]/70 px-3 py-1 text-xs font-medium text-[#14261C] transition-colors"
+        >
           <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-          Calm focus &amp; async standups
-        </span>
+          Explore features
+        </Link>
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-6 pb-12 flex items-center">

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AuthResponseSchema, ProblemDetailSchema, type ProblemDetail } from '../schemas/api';
 import { useAuthStore } from '../stores/authStore';
+import { apiUrl } from '../config/env';
 
 export class ApiError extends Error {
   public readonly status: number;
@@ -25,7 +26,7 @@ export async function refreshAccessToken(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
   refreshPromise = (async () => {
     try {
-      const res = await fetch('/api/v1/auth/refresh', {
+      const res = await fetch(apiUrl('/api/v1/auth/refresh'), {
         method: 'POST',
         credentials: 'include',
         headers: { Accept: 'application/json' },
@@ -105,7 +106,7 @@ export async function apiRequest<TSchema extends z.ZodTypeAny>(
     init.body = JSON.stringify(body);
   }
 
-  const res = await fetch(path, init);
+  const res = await fetch(apiUrl(path), init);
 
   if (res.status === 401 && !skipAuth && retryOn401) {
     const newToken = await refreshAccessToken();

@@ -17,6 +17,7 @@ import { AppShell } from './components/AppShell';
 import { CadenceLogo } from './components/CadenceLogo';
 import { AuthPage } from './features/auth/AuthPage';
 import { InviteAcceptPage } from './features/workspace/InviteAcceptPage';
+import { LandingPage } from './pages/LandingPage';
 import { HubPage } from './pages/HubPage';
 import { TeamFeedPage } from './features/feed/TeamFeedPage';
 import { AnalyticsPage } from './features/analytics/AnalyticsPage';
@@ -144,6 +145,10 @@ export function App() {
         <Route
           path="/auth"
           element={accessToken ? <Navigate to="/" replace /> : <AuthPage />}
+        />
+        <Route
+          path="/"
+          element={accessToken ? <AuthenticatedWorkspaceApp /> : <LandingPage />}
         />
         <Route
           path="/*"

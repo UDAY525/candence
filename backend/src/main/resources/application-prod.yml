@@ -1,11 +1,28 @@
 spring:
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      minimum-idle: ${DB_POOL_MIN:1}
+      connection-timeout: 15000
+      idle-timeout: 300000
+  data:
+    redis:
+      # Supports single URL from free-tier managed Redis like Upstash rediss://default:pass@host:6379
+      url: ${REDIS_URL:}
+      timeout: 5s
   mail:
     properties:
       mail:
         smtp:
-          auth: true
+          auth: ${SMTP_AUTH:true}
           starttls:
-            enable: true
+            enable: ${SMTP_STARTTLS:true}
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:true}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:true}
 
 app:
   cookie:
@@ -13,8 +30,8 @@ app:
     same-site: ${APP_COOKIE_SAMESITE:Lax}
   rate-limit:
     enabled: true
-    auth-max-requests: 20
-    auth-window-seconds: 60
+    auth-max-requests: ${AUTH_RATE_LIMIT_MAX:20}
+    auth-window-seconds: ${AUTH_RATE_LIMIT_WINDOW_SEC:60}
 
 logging:
   level:
