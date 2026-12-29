@@ -75,9 +75,9 @@ public final class StandupDtos {
     public record UpsertStandupRequest(
             @NotNull StandupEntity.Status status,
             @Size(max = 10000) String yesterdaySummary,
-            List<PlanItem> todayPlan,
+            @Valid List<@NotNull PlanItem> todayPlan,
             @Min(1) @Max(5) Short moodScore,
-            @Valid List<BlockerInput> blockers
+            @Valid List<@NotNull BlockerInput> blockers
     ) {}
 
     public record AutoFillResponse(

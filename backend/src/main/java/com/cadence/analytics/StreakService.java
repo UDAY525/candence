@@ -9,6 +9,8 @@ import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -156,5 +158,21 @@ public class StreakService {
         }
         user.setUpdatedAt(Instant.now(clock));
         userRepository.save(user);
+    }
+
+    @Transactional
+    public int evaluateMissedWorkdaysForAllUsers() {
+        Instant now = Instant.now(clock);
+        List<UserEntity> users = userRepository.findAll();
+        int evaluated = 0;
+        for (UserEntity user : users) {
+            if (user.getCurrentStreak() <= 0 || user.getLastActiveDate() == null) {
+                continue;
+            }
+            LocalDate todayLocal = LocalDate.now(clock.withZone(ZoneId.of(user.getTimezone())));
+            evaluateMissedWorkdaysForUser(user, todayLocal);
+            evaluated++;
+        }
+        return evaluated;
     }
 }

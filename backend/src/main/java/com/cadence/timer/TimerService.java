@@ -5,6 +5,8 @@ import com.cadence.common.ApiException;
 import com.cadence.common.IdempotencyService;
 import com.cadence.events.DomainEvent;
 import com.cadence.events.SseBroker;
+import com.cadence.standup.StandupEntity;
+import com.cadence.standup.StandupRepository;
 import com.cadence.user.UserEntity;
 import com.cadence.user.UserRepository;
 import com.cadence.workspace.WorkspaceService;
@@ -28,6 +30,7 @@ public class TimerService {
     private static final int STALE_PAUSED_COMPLETE_MIN_SEC = 300;
 
     private final FocusSessionRepository sessionRepository;
+    private final StandupRepository standupRepository;
     private final UserRepository userRepository;
     private final WorkspaceService workspaceService;
     private final StreakService streakService;
@@ -38,6 +41,7 @@ public class TimerService {
 
     public TimerService(
             FocusSessionRepository sessionRepository,
+            StandupRepository standupRepository,
             UserRepository userRepository,
             WorkspaceService workspaceService,
             StreakService streakService,
@@ -47,6 +51,7 @@ public class TimerService {
             Clock clock
     ) {
         this.sessionRepository = sessionRepository;
+        this.standupRepository = standupRepository;
         this.userRepository = userRepository;
         this.workspaceService = workspaceService;
         this.streakService = streakService;
@@ -69,6 +74,10 @@ public class TimerService {
         try {
             return txTemplate.execute(status -> startTransactional(userId, req, idempotencyKey));
         } catch (DataIntegrityViolationException ex) {
+            Optional<IdempotencyService.StoredResponse> cached = idempotencyService.findValid(idempotencyKey, userId, START_ENDPOINT);
+            if (cached.isPresent()) {
+                return idempotencyService.deserialize(cached.get().bodyJson(), TimerDtos.SessionResponse.class);
+            }
             Instant now = Instant.now(clock);
             Optional<FocusSessionEntity> active = sessionRepository.findActiveByUserId(userId);
             if (active.isPresent()) {
@@ -90,6 +99,13 @@ public class TimerService {
         }
 
         workspaceService.requireMembership(req.workspaceId(), userId);
+        if (req.standupId() != null) {
+            StandupEntity standup = standupRepository.findById(req.standupId())
+                    .orElseThrow(() -> ApiException.notFound("STANDUP_NOT_FOUND", "Referenced standup not found"));
+            if (!standup.getUserId().equals(userId) || !standup.getWorkspaceId().equals(req.workspaceId())) {
+                throw ApiException.forbidden("FORBIDDEN_STANDUP", "Referenced standup does not belong to you in this workspace");
+            }
+        }
         Instant now = Instant.now(clock);
 
         Optional<FocusSessionEntity> existing = sessionRepository.findActiveByUserId(userId);
@@ -241,7 +257,10 @@ public class TimerService {
     @Transactional(readOnly = true)
     public Page<TimerDtos.SessionResponse> history(UUID userId, LocalDate from, LocalDate to, UUID workspaceId, Pageable pageable) {
         Instant now = Instant.now(clock);
-        LocalDate effectiveTo = to != null ? to : LocalDate.now(clock);
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> ApiException.notFound("USER_NOT_FOUND", "User not found"));
+        ZoneId zone = ZoneId.of(user.getTimezone());
+        LocalDate effectiveTo = to != null ? to : LocalDate.now(clock.withZone(zone));
         LocalDate effectiveFrom = from != null ? from : effectiveTo.minusDays(30);
         if (workspaceId != null) {
             workspaceService.requireMembership(workspaceId, userId);

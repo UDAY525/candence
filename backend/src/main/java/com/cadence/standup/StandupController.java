@@ -46,9 +46,10 @@ public class StandupController {
     public StandupDtos.StandupFeedResponse feed(
             @PathVariable UUID wsId,
             @RequestParam(required = false) LocalDate date,
+            @RequestParam(required = false) UUID userId,
             @RequestParam(defaultValue = "false") boolean onlyBlocked
     ) {
-        return standupService.getFeed(wsId, SecurityUtils.currentUserId(), date, onlyBlocked);
+        return standupService.getFeed(wsId, SecurityUtils.currentUserId(), date, userId, onlyBlocked);
     }
 
     @PatchMapping("/blockers/{blockerId}")

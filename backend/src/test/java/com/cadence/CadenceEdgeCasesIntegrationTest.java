@@ -25,6 +25,11 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 
 import java.time.*;
 import java.util.*;
@@ -37,23 +42,34 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * End-to-end integration tests against real PostgreSQL 16 (Flyway-migrated, ddl-auto=validate)
- * and Redis 7 covering all 16 edge cases in Section 6 of the Cadence PRD.
+ * and Redis 7 via Testcontainers covering all edge cases in Section 6 of the Cadence PRD.
  */
 @SpringBootTest(properties = {
         "app.scheduling.enabled=false",
         "app.rate-limit.enabled=false"
 })
 @AutoConfigureMockMvc
+@Testcontainers
 @Import(TestClockConfig.class)
 class CadenceEdgeCasesIntegrationTest {
 
+    @Container
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(DockerImageName.parse("postgres:16-alpine"))
+            .withDatabaseName("cadence_test")
+            .withUsername("cadence")
+            .withPassword("cadence_test_pw");
+
+    @Container
+    static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+            .withExposedPorts(6379);
+
     @DynamicPropertySource
     static void configureProps(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", () -> System.getProperty("test.db.url", "jdbc:postgresql://localhost:5432/cadence"));
-        registry.add("spring.datasource.username", () -> System.getProperty("test.db.user", "cadence"));
-        registry.add("spring.datasource.password", () -> System.getProperty("test.db.pass", "cadence_local_pw"));
-        registry.add("spring.data.redis.host", () -> System.getProperty("test.redis.host", "localhost"));
-        registry.add("spring.data.redis.port", () -> System.getProperty("test.redis.port", "6379"));
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
     }
 
     @Autowired MockMvc mockMvc;
@@ -335,8 +351,10 @@ class CadenceEdgeCasesIntegrationTest {
         // Second consumption must fail
         assertThat(sseTicketService.consumeTicket(ticket)).isEmpty();
 
-        // Invalid ticket rejected with 401
-        mockMvc.perform(get("/api/v1/events/stream").param("ticket", "bogus"))
+        // Invalid ticket rejected with 401 even when EventSource sends Accept: text/event-stream
+        mockMvc.perform(get("/api/v1/events/stream")
+                        .accept(MediaType.TEXT_EVENT_STREAM)
+                        .param("ticket", "bogus"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.errorCode").value("INVALID_SSE_TICKET"));
     }
@@ -471,5 +489,69 @@ class CadenceEdgeCasesIntegrationTest {
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
+    }
+
+    @Test
+    @DisplayName("Extra guards: cross-user standupId IDOR, PlanItem validation, member feed filter, analytics & streak eval job")
+    void extraGuardsAndAnalyticsEndpoints() throws Exception {
+        var alice = register("extra-a@cadence.dev", "Alice", "UTC");
+        var bob = register("extra-b@cadence.dev", "Bob", "UTC");
+        UUID aliceId = alice.response().user().id();
+        UUID bobId = bob.response().user().id();
+        String aliceToken = alice.response().accessToken();
+
+        var team = workspaceService.createTeamWorkspace(aliceId, new WorkspaceDtos.CreateWorkspaceRequest("Platform", null));
+        var invite = workspaceService.createInvite(team.id(), aliceId, new WorkspaceDtos.CreateInviteRequest(WorkspaceRole.MEMBER, 24, 5));
+        workspaceService.acceptInvite(invite.token(), bobId);
+
+        LocalDate today = LocalDate.now(clock);
+        var aliceStandup = standupService.upsert(team.id(), aliceId, today, new StandupDtos.UpsertStandupRequest(
+                StandupEntity.Status.SUBMITTED, "Shipped v1", List.of(new PlanItem("p1", "Write tests", 2, true)), (short) 5, List.of()
+        ));
+        standupService.upsert(team.id(), bobId, today, new StandupDtos.UpsertStandupRequest(
+                StandupEntity.Status.SUBMITTED, "Reviewed PR", List.of(), (short) 4, List.of()
+        ));
+
+        // IDOR: Bob cannot attach a timer to Alice's standupId even in a shared workspace
+        var idorReq = new TimerDtos.StartTimerRequest(team.id(), aliceStandup.id(), "p1", "Sneak", FocusSessionEntity.Mode.FOCUS, 600);
+        assertThatThrownBy(() -> timerService.startWithConflictFallback(bobId, idorReq, null))
+                .isInstanceOf(ApiException.class)
+                .extracting("errorCode")
+                .isEqualTo("FORBIDDEN_STANDUP");
+
+        // Feed member filter returns only Alice's entry
+        var filteredFeed = standupService.getFeed(team.id(), aliceId, today, aliceId, false);
+        assertThat(filteredFeed.entries()).hasSize(1);
+        assertThat(filteredFeed.entries().get(0).standup().userId()).isEqualTo(aliceId);
+
+        // Blank PlanItem title rejected with 400 validation error
+        String badStandupJson = """
+                {"status":"DRAFT","yesterdaySummary":"","todayPlan":[{"id":"","title":"   ","estimatedPomodoros":1,"completed":false}]}
+                """;
+        mockMvc.perform(put("/api/v1/workspaces/" + team.id() + "/standups/" + today)
+                        .header("Authorization", "Bearer " + aliceToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(badStandupJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value("VALIDATION_FAILED"));
+
+        // Analytics endpoints work over HTTP
+        mockMvc.perform(get("/api/v1/analytics/heatmap?weeks=12")
+                        .header("Authorization", "Bearer " + aliceToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.weeks").value(12))
+                .andExpect(jsonPath("$.days.length()").value(84));
+
+        mockMvc.perform(get("/api/v1/analytics/weekly-recap")
+                        .header("Authorization", "Bearer " + aliceToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.standupsSubmitted").value(1))
+                .andExpect(jsonPath("$.currentStreak").value(1));
+
+        // Streak evaluation job resets streak after missed workday with 0 freezes
+        clock.advance(Duration.ofDays(2)); // Mon -> Wed (missed Tue)
+        int evaluated = streakService.evaluateMissedWorkdaysForAllUsers();
+        assertThat(evaluated).isGreaterThanOrEqualTo(1);
+        assertThat(userRepo.findById(aliceId).orElseThrow().getCurrentStreak()).isEqualTo(0);
     }
 }

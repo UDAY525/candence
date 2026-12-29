@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
@@ -73,13 +75,25 @@ public class SseBroker {
     }
 
     private void publish(String channel, DomainEvent event) {
-        try {
-            String json = objectMapper.writeValueAsString(event);
-            redisTemplate.convertAndSend(channel, json);
-        } catch (JsonProcessingException e) {
-            log.warn("Failed to serialize event for channel {}: {}", channel, e.getMessage());
-        } catch (Exception e) {
-            log.warn("Redis publish failed for channel {}: {}", channel, e.getMessage());
+        Runnable send = () -> {
+            try {
+                String json = objectMapper.writeValueAsString(event);
+                redisTemplate.convertAndSend(channel, json);
+            } catch (JsonProcessingException e) {
+                log.warn("Failed to serialize event for channel {}: {}", channel, e.getMessage());
+            } catch (Exception e) {
+                log.warn("Redis publish failed for channel {}: {}", channel, e.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    send.run();
+                }
+            });
+        } else {
+            send.run();
         }
     }
 

@@ -8,7 +8,7 @@
    ```bash
    docker compose up -d
    ```
-2. Run backend tests (requires Postgres + Redis up):
+2. Run backend tests (isolated Testcontainers — PostgreSQL 16 + Redis 7):
    ```bash
    cd backend
    mvn test

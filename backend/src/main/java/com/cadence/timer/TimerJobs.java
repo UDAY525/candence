@@ -1,5 +1,6 @@
 package com.cadence.timer;
 
+import com.cadence.analytics.StreakService;
 import com.cadence.common.IdempotencyService;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
@@ -15,10 +16,12 @@ public class TimerJobs {
 
     private final TimerService timerService;
     private final IdempotencyService idempotencyService;
+    private final StreakService streakService;
 
-    public TimerJobs(TimerService timerService, IdempotencyService idempotencyService) {
+    public TimerJobs(TimerService timerService, IdempotencyService idempotencyService, StreakService streakService) {
         this.timerService = timerService;
         this.idempotencyService = idempotencyService;
+        this.streakService = streakService;
     }
 
     @Scheduled(fixedDelay = 30000)
@@ -45,6 +48,15 @@ public class TimerJobs {
         int deleted = idempotencyService.deleteExpired();
         if (deleted > 0) {
             log.debug("Deleted {} expired idempotency keys", deleted);
+        }
+    }
+
+    @Scheduled(fixedDelay = 3600000)
+    @SchedulerLock(name = "streakEvaluationJob", lockAtMostFor = "PT5M", lockAtLeastFor = "PT30S")
+    public void runStreakEvaluation() {
+        int evaluated = streakService.evaluateMissedWorkdaysForAllUsers();
+        if (evaluated > 0) {
+            log.debug("Evaluated missed workdays for {} active-streak users", evaluated);
         }
     }
 }

@@ -112,10 +112,6 @@ public class StandupService {
                     return s;
                 });
 
-        if (targetDate.equals(yesterday) && standup.getId() != null && standup.getStatus() == StandupEntity.Status.SUBMITTED) {
-            standup.setEditedAt(now);
-        }
-
         boolean wasSubmitted = standup.getStatus() == StandupEntity.Status.SUBMITTED;
         standup.setYesterdaySummary(req.yesterdaySummary() != null ? req.yesterdaySummary() : "");
         List<PlanItem> normalizedPlan = req.todayPlan() == null
@@ -131,7 +127,9 @@ public class StandupService {
             } else {
                 standup.setEditedAt(now);
             }
-        } else if (!wasSubmitted) {
+        } else if (wasSubmitted) {
+            standup.setEditedAt(now);
+        } else {
             standup.setStatus(StandupEntity.Status.DRAFT);
         }
         standup.setUpdatedAt(now);
@@ -200,7 +198,7 @@ public class StandupService {
     }
 
     @Transactional(readOnly = true)
-    public StandupDtos.StandupFeedResponse getFeed(UUID workspaceId, UUID userId, LocalDate date, boolean onlyBlocked) {
+    public StandupDtos.StandupFeedResponse getFeed(UUID workspaceId, UUID userId, LocalDate date, UUID memberFilterId, boolean onlyBlocked) {
         workspaceService.requireMembership(workspaceId, userId);
         UserEntity user = requireUser(userId);
         LocalDate effectiveDate = date != null
@@ -230,6 +228,7 @@ public class StandupService {
         List<StandupDtos.FeedEntry> entries = new ArrayList<>();
         for (StandupEntity s : standups) {
             submittedUserIds.add(s.getUserId());
+            if (memberFilterId != null && !s.getUserId().equals(memberFilterId)) continue;
             List<StandupDtos.BlockerResponse> blockers = blockersByStandup.getOrDefault(s.getId(), List.of());
             boolean hasOpen = blockers.stream().anyMatch(b -> b.status() != StandupBlockerEntity.Status.RESOLVED);
             if (onlyBlocked && !hasOpen) continue;
