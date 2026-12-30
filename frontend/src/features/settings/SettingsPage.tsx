@@ -97,7 +97,7 @@ export function SettingsPage() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="cadence-card p-6 sm:p-7 space-y-4"
+        className="cadence-card p-5 sm:p-7 space-y-4"
       >
         <div className="text-base font-bold text-[var(--c-ink)]">Appearance</div>
         <div className="grid grid-cols-2 gap-3 max-w-sm">
@@ -111,7 +111,7 @@ export function SettingsPage() {
                 key={id}
                 type="button"
                 onClick={() => setTheme(id)}
-                className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                className={`min-h-[56px] flex items-center gap-2.5 sm:gap-3 rounded-2xl border p-3 sm:p-3.5 text-left transition-all ${
                   active
                     ? 'bg-[var(--c-accent-soft)] border-[var(--c-accent-border)] text-[var(--c-ink)]'
                     : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-muted)] hover:border-[var(--c-border-strong)]'
@@ -139,7 +139,7 @@ export function SettingsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.04 }}
         onSubmit={handleSubmit}
-        className="cadence-card p-6 sm:p-8 space-y-6"
+        className="cadence-card p-5 sm:p-8 space-y-6"
       >
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
@@ -151,7 +151,7 @@ export function SettingsPage() {
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm"
+              className="w-full min-h-[44px] rounded-xl cadence-input px-3.5 py-2.5 text-base sm:text-sm"
             />
           </div>
           <div>
@@ -164,7 +164,7 @@ export function SettingsPage() {
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
               placeholder="Asia/Kolkata"
-              className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm font-mono"
+              className="w-full min-h-[44px] rounded-xl cadence-input px-3.5 py-2.5 text-base sm:text-sm font-mono"
             />
           </div>
         </div>
@@ -173,7 +173,7 @@ export function SettingsPage() {
           <span className="block text-xs font-medium text-[var(--c-ink-muted)]">
             Scheduled workdays (off-days never break streaks)
           </span>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-7 gap-1.5 sm:flex sm:gap-2">
             {WORKDAY_BITS.map((d) => {
               const active = (workDays & d.bit) !== 0;
               return (
@@ -182,7 +182,7 @@ export function SettingsPage() {
                   type="button"
                   title={d.label}
                   onClick={() => toggleWorkDay(d.bit)}
-                  className={`w-10 h-10 rounded-xl border text-xs font-semibold transition-all ${
+                  className={`h-11 sm:w-11 sm:h-11 rounded-xl border text-xs font-semibold transition-all ${
                     active
                       ? 'bg-[var(--c-accent)] border-[var(--c-accent)] text-white shadow-xs'
                       : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-soft)] hover:border-[var(--c-accent-border)]'
@@ -207,7 +207,7 @@ export function SettingsPage() {
               max={120}
               value={defaultFocusMin}
               onChange={(e) => setDefaultFocusMin(Number(e.target.value))}
-              className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm font-mono tabular-nums"
+              className="w-full min-h-[44px] rounded-xl cadence-input px-3.5 py-2.5 text-base sm:text-sm font-mono tabular-nums"
             />
           </div>
           <div>
@@ -221,7 +221,7 @@ export function SettingsPage() {
               max={60}
               value={defaultBreakMin}
               onChange={(e) => setDefaultBreakMin(Number(e.target.value))}
-              className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm font-mono tabular-nums"
+              className="w-full min-h-[44px] rounded-xl cadence-input px-3.5 py-2.5 text-base sm:text-sm font-mono tabular-nums"
             />
           </div>
         </div>
@@ -230,7 +230,7 @@ export function SettingsPage() {
           <button
             type="submit"
             disabled={saveMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] px-5 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-60"
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] px-5 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-60"
           >
             <Save className="w-4 h-4" />
             {saveMutation.isPending ? 'Saving…' : 'Save preferences'}
@@ -243,7 +243,7 @@ export function SettingsPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.08 }}
-        className="cadence-card p-6 sm:p-8 space-y-5"
+        className="cadence-card p-5 sm:p-8 space-y-5"
       >
         <div className="flex items-center gap-2 text-base font-bold text-[var(--c-ink)]">
           <Volume2 className="w-4 h-4 text-[#22C55E]" />
@@ -258,7 +258,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`w-12 h-7 rounded-full p-1 transition-colors ${
+            className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${
               soundEnabled ? 'bg-[#22C55E]' : 'bg-[var(--c-border-strong)]'
             }`}
             aria-label="Toggle chimes"
@@ -283,29 +283,29 @@ export function SettingsPage() {
             step={0.01}
             value={soundVolume}
             onChange={(e) => setSoundVolume(Number(e.target.value))}
-            className="w-full accent-[#22C55E]"
+            className="w-full h-8 accent-[#22C55E]"
           />
-          <div className="flex flex-wrap gap-2 pt-2">
+          <div className="grid grid-cols-3 sm:flex gap-2 pt-1">
             <button
               type="button"
               onClick={() => playStartChime(soundVolume)}
-              className="rounded-xl bg-[var(--c-surface-soft)] hover:bg-[var(--c-accent-soft)] border border-[var(--c-border)] px-3 py-1.5 text-xs font-medium text-[var(--c-ink)] transition-colors"
+              className="min-h-[40px] rounded-xl bg-[var(--c-surface-soft)] hover:bg-[var(--c-accent-soft)] border border-[var(--c-border)] px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium text-[var(--c-ink)] transition-colors whitespace-nowrap"
             >
-              Preview start
+              Start
             </button>
             <button
               type="button"
               onClick={() => playFocusCompleteChime(soundVolume)}
-              className="rounded-xl bg-[var(--c-accent-soft)] hover:brightness-110 border border-[var(--c-accent-border)] px-3 py-1.5 text-xs font-semibold text-[var(--c-accent-text)] transition-all"
+              className="min-h-[40px] rounded-xl bg-[var(--c-accent-soft)] hover:brightness-110 border border-[var(--c-accent-border)] px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-[var(--c-accent-text)] transition-all whitespace-nowrap"
             >
-              Preview complete
+              Complete
             </button>
             <button
               type="button"
               onClick={() => playStandupSuccessChime(soundVolume)}
-              className="rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3 py-1.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
+              className="min-h-[40px] rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-[var(--c-sun-text)] transition-all whitespace-nowrap"
             >
-              Preview standup
+              Standup
             </button>
           </div>
         </div>

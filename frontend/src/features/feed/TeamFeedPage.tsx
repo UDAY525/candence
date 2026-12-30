@@ -85,19 +85,19 @@ export function TeamFeedPage({ workspace, members, onOpenInvite }: TeamFeedPageP
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="rounded-xl cadence-input px-3 py-2 text-xs"
+            className="col-span-2 sm:col-span-1 min-h-[42px] rounded-xl cadence-input px-3 py-2 text-xs w-full sm:w-auto"
           />
           {members.length > 1 && (
             <select
               value={memberFilter}
               onChange={(e) => setMemberFilter(e.target.value)}
               aria-label="Filter by member"
-              className="rounded-xl cadence-select px-3 py-2 text-xs"
+              className="col-span-2 sm:col-span-1 min-h-[42px] rounded-xl cadence-select px-3 py-2 text-xs w-full sm:w-auto"
             >
               <option value="">All members</option>
               {members.map((m) => (
@@ -110,21 +110,21 @@ export function TeamFeedPage({ workspace, members, onOpenInvite }: TeamFeedPageP
           <button
             type="button"
             onClick={() => setOnlyBlocked((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+            className={`inline-flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl border px-3 py-2 text-xs font-medium transition-all whitespace-nowrap ${
               onlyBlocked
                 ? 'bg-[var(--c-sun-soft)] border-[var(--c-sun-border)] text-[var(--c-sun-text)]'
                 : 'bg-[var(--c-surface)] border-[var(--c-border)] text-[var(--c-ink-muted)] hover:bg-[var(--c-surface-soft)]'
             }`}
           >
-            <Filter className="w-3.5 h-3.5" />
+            <Filter className="w-3.5 h-3.5 shrink-0" />
             Open blockers
           </button>
           <button
             type="button"
             onClick={onOpenInvite}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white px-3.5 py-2 text-xs font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap"
           >
-            <UserPlus className="w-3.5 h-3.5" />
+            <UserPlus className="w-3.5 h-3.5 shrink-0" />
             Invite
           </button>
         </div>
@@ -354,9 +354,9 @@ export function TeamFeedPage({ workspace, members, onOpenInvite }: TeamFeedPageP
           <button
             type="button"
             onClick={onOpenInvite}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-4 py-2 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
+            className="inline-flex items-center gap-2 min-h-[44px] rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-5 py-2.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all whitespace-nowrap"
           >
-            <UserPlus className="w-3.5 h-3.5" />
+            <UserPlus className="w-4 h-4" />
             Invite teammates
           </button>
         </motion.div>

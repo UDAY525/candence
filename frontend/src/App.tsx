@@ -151,6 +151,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <Toaster
         position="bottom-right"
+        mobileOffset={{ bottom: 84, left: 16, right: 16 }}
         theme={theme}
         richColors
         toastOptions={{

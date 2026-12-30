@@ -38,10 +38,10 @@ interface AppShellProps {
 }
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Hub', icon: LayoutDashboard },
-  { to: '/feed', label: 'Team Feed', icon: Users },
-  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/', label: 'Hub', mobileLabel: 'Hub', icon: LayoutDashboard },
+  { to: '/feed', label: 'Team Feed', mobileLabel: 'Feed', icon: Users },
+  { to: '/analytics', label: 'Analytics', mobileLabel: 'Stats', icon: BarChart3 },
+  { to: '/settings', label: 'Settings', mobileLabel: 'Settings', icon: Settings },
 ] as const;
 
 export function AppShell({
@@ -238,9 +238,10 @@ export function AppShell({
               type="button"
               onClick={onOpenInvite}
               title="Invite teammates"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
+              aria-label="Invite teammates"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] min-w-[40px] min-h-[40px] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all whitespace-nowrap"
             >
-              <UserPlus className="w-3.5 h-3.5" />
+              <UserPlus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               <span className="hidden sm:inline">Invite</span>
             </motion.button>
 
@@ -260,21 +261,21 @@ export function AppShell({
               {streamStatus === 'connected' ? 'Live' : streamStatus === 'offline' ? 'Offline' : 'Syncing'}
             </div>
 
-            <ThemeToggle />
+            <ThemeToggle className="min-w-[40px] min-h-[40px] flex items-center justify-center" />
 
             <button
               type="button"
               onClick={() => setSoundEnabled(!soundEnabled)}
               title={soundEnabled ? 'Sound on' : 'Sound muted'}
               aria-label={soundEnabled ? 'Mute sound' : 'Unmute sound'}
-              className="hidden sm:inline-flex p-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] hover:bg-[var(--c-surface-soft)] text-[var(--c-ink-muted)] transition-colors"
+              className="hidden sm:inline-flex min-w-[40px] min-h-[40px] items-center justify-center p-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] hover:bg-[var(--c-surface-soft)] text-[var(--c-ink-muted)] transition-colors"
             >
               {soundEnabled ? <Volume2 className="w-4 h-4 text-[#22C55E]" /> : <VolumeX className="w-4 h-4" />}
             </button>
 
             <div
               title={user?.displayName ?? ''}
-              className="hidden sm:flex w-8 h-8 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] text-[var(--c-accent-text)] text-xs font-bold items-center justify-center"
+              className="hidden sm:flex w-9 h-9 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] text-[var(--c-accent-text)] text-xs font-bold items-center justify-center"
             >
               {getInitials(user?.displayName ?? '?')}
             </div>
@@ -284,41 +285,44 @@ export function AppShell({
               onClick={handleLogout}
               title="Sign out"
               aria-label="Sign out"
-              className="p-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] hover:bg-[var(--c-danger-soft)] hover:border-[var(--c-danger-border)] text-[var(--c-ink-muted)] hover:text-[var(--c-danger-text)] transition-colors"
+              className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center p-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] hover:bg-[var(--c-danger-soft)] hover:border-[var(--c-danger-border)] text-[var(--c-ink-muted)] hover:text-[var(--c-danger-text)] transition-colors"
             >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Tablet/Mobile strip navigation */}
-        <nav
-          aria-label="Mobile"
-          className="lg:hidden flex items-center justify-around border-t border-[var(--c-border)] bg-[var(--c-surface)] px-2 py-1.5"
-        >
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-8 pb-24 lg:pb-8 overflow-x-clip">
+        {children}
+      </main>
+
+      {/* Native-feeling fixed bottom tab bar on mobile/tablet */}
+      <nav
+        aria-label="Mobile"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--c-border-strong)] backdrop-blur-xl px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        style={{ backgroundColor: 'var(--c-header-bg)' }}
+      >
+        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+          {NAV_ITEMS.map(({ to, mobileLabel, icon: Icon }) => {
             const active = to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
             return (
               <Link
                 key={to}
                 to={to}
-                className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-xl px-2 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
                   active
-                    ? 'bg-[var(--c-accent-soft)] text-[var(--c-accent-text)]'
-                    : 'text-[var(--c-ink-muted)]'
+                    ? 'bg-[var(--c-accent-soft)] text-[var(--c-accent-text)] font-semibold'
+                    : 'text-[var(--c-ink-muted)] hover:text-[var(--c-ink)]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {label}
+                <Icon className={`w-4 h-4 ${active ? 'text-[#22C55E]' : ''}`} />
+                <span>{mobileLabel}</span>
               </Link>
             );
           })}
-        </nav>
-      </header>
-
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {children}
-      </main>
+        </div>
+      </nav>
 
       <CreateWorkspaceModal open={createOpen} onClose={() => setCreateOpen(false)} />
       {activeWorkspace && (

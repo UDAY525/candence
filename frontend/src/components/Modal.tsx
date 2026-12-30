@@ -61,12 +61,12 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="p-1.5 rounded-xl text-[var(--c-ink-muted)] hover:text-[var(--c-ink)] hover:bg-[var(--c-surface-soft)] transition-colors"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center p-2 rounded-xl text-[var(--c-ink-muted)] hover:text-[var(--c-ink)] hover:bg-[var(--c-surface-soft)] transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-6 max-h-[80vh] overflow-y-auto">{children}</div>
+            <div className="p-5 sm:p-6 max-h-[82vh] overflow-y-auto">{children}</div>
           </motion.div>
         </div>
       )}

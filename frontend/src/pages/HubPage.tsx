@@ -85,7 +85,7 @@ export function HubPage({ workspace, members, onOpenInvite }: HubPageProps) {
             <button
               type="button"
               onClick={onOpenInvite}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3.5 py-2 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[var(--c-sun-text)] transition-all whitespace-nowrap"
             >
               <UserPlus className="w-3.5 h-3.5" />
               Invite team
@@ -141,8 +141,8 @@ export function HubPage({ workspace, members, onOpenInvite }: HubPageProps) {
       )}
 
       {/* Side-by-side Primary Workday Hub */}
-      <div className="grid xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-5 xl:sticky xl:top-24">
+      <div className="grid xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+        <div className="min-w-0 xl:col-span-5 xl:sticky xl:top-24">
           <FocusTimerCard
             workspaceId={workspace.id}
             standupId={todayQuery.data?.standup?.id ?? null}
@@ -152,7 +152,7 @@ export function HubPage({ workspace, members, onOpenInvite }: HubPageProps) {
           />
         </div>
 
-        <div className="xl:col-span-7">
+        <div className="min-w-0 xl:col-span-7">
           {todayQuery.isLoading ? (
             <div className="cadence-card p-8 space-y-4 animate-pulse">
               <div className="h-5 w-40 rounded-lg bg-[var(--c-surface-soft)]" />

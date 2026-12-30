@@ -182,7 +182,7 @@
   border-color: var(--c-accent);
 }
 
-/* Matted gallery frame so light editorial artwork looks intentional & premium in Dark Mode */
+/* Seamless editorial artwork framing in both Light and Dark modes */
 .cadence-art-frame {
   background-color: #fbfcf9;
   border: 1px solid var(--c-border);
@@ -190,8 +190,14 @@
 }
 
 .dark .cadence-art-frame {
-  border-color: rgba(253, 224, 71, 0.18);
-  box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.08) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  background-color: #111a15;
+  border-color: rgba(134, 239, 172, 0.16);
+  box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.06) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.72);
+}
+
+.dark .cadence-art-frame img {
+  filter: invert(0.925) hue-rotate(180deg) saturate(1.12) brightness(1.03);
+  mix-blend-mode: lighten;
 }
 
 @media (prefers-reduced-motion: reduce) {

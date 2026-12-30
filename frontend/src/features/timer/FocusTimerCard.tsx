@@ -128,7 +128,7 @@ export function FocusTimerCard({
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="cadence-card p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden"
+      className="cadence-card min-w-0 p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden"
     >
       {/* Subtle ambient glow when active */}
       <AnimatePresence>
@@ -205,8 +205,8 @@ export function FocusTimerCard({
         </div>
       </div>
 
-      {/* Presets strip */}
-      <div className="relative mt-5 flex flex-wrap gap-1.5 justify-center">
+      {/* Presets strip (balanced 2x2 grid on mobile, single row on desktop) */}
+      <div className="relative mt-5 grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-1.5 justify-center">
         {PRESETS.map((preset) => {
           const isSelected =
             !activeSession &&
@@ -222,7 +222,7 @@ export function FocusTimerCard({
                 setSelectedDurationSec(preset.seconds);
                 setShowCustom(false);
               }}
-              className={`relative px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all disabled:opacity-45 ${
+              className={`relative min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all disabled:opacity-45 inline-flex items-center justify-center gap-1 ${
                 isSelected
                   ? preset.mode === 'FOCUS'
                     ? 'bg-[var(--c-accent)] text-white shadow-sm shadow-[#16A34A]/30'
@@ -256,7 +256,7 @@ export function FocusTimerCard({
                 value={customMinutes}
                 onChange={(e) => setCustomMinutes(e.target.value)}
                 aria-label="Custom minutes"
-                className="w-20 rounded-xl cadence-input px-3 py-1.5 text-sm font-mono tabular-nums"
+                className="w-20 rounded-xl cadence-input px-3 py-1.5 text-base sm:text-sm font-mono tabular-nums"
               />
               <span className="text-xs text-[var(--c-ink-muted)] flex-1">minutes (5–120)</span>
               <button
@@ -272,8 +272,8 @@ export function FocusTimerCard({
       </AnimatePresence>
 
       {/* Center animated circular countdown */}
-      <div className="relative my-7 flex items-center justify-center">
-        <div className="relative w-64 h-64 flex items-center justify-center">
+      <div className="relative my-6 sm:my-7 flex items-center justify-center">
+        <div className="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 260 260">
             <circle
               cx="130"
@@ -311,7 +311,7 @@ export function FocusTimerCard({
               initial={{ scale: 0.96, opacity: 0.8 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              className="font-mono text-5xl sm:text-[3.4rem] font-semibold tracking-tight tabular-nums text-[var(--c-ink)]"
+              className="font-mono text-[2.85rem] sm:text-[3.4rem] font-semibold tracking-tight tabular-nums text-[var(--c-ink)]"
             >
               {formatCountdown(displaySeconds)}
             </motion.div>
@@ -337,8 +337,8 @@ export function FocusTimerCard({
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             maxLength={160}
-            placeholder="Label this focus block (e.g., Ship standup API)"
-            className="w-full rounded-2xl cadence-input px-4 py-2.5 text-sm"
+            placeholder="What are you focusing on?"
+            className="w-full min-h-[44px] rounded-2xl cadence-input px-4 py-2.5 text-base sm:text-sm"
           />
           {todayPlan.length > 0 && selectedMode === 'FOCUS' && (
             <select
@@ -371,7 +371,7 @@ export function FocusTimerCard({
       )}
 
       {/* Primary controls */}
-      <div className="relative flex items-center justify-center gap-3">
+      <div className="relative flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
         {!activeSession && (
           <>
             <motion.button

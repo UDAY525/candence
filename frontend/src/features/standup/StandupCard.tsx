@@ -245,7 +245,7 @@ export function StandupCard({
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="cadence-card p-6 sm:p-7 flex flex-col gap-5"
+      className="cadence-card min-w-0 p-5 sm:p-7 flex flex-col gap-5"
     >
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -273,7 +273,7 @@ export function StandupCard({
             type="button"
             disabled={autoFillMutation.isPending}
             onClick={() => autoFillMutation.mutate()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3 py-1.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[var(--c-sun-text)] transition-all disabled:opacity-60 whitespace-nowrap"
           >
             <Sparkles className="w-3.5 h-3.5" />
             {autoFillMutation.isPending ? 'Filling…' : 'Auto-fill'}
@@ -282,7 +282,7 @@ export function StandupCard({
             <button
               type="button"
               onClick={handleCarryOver}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent-soft)] hover:brightness-110 border border-[var(--c-accent-border)] px-3 py-1.5 text-xs font-semibold text-[var(--c-accent-text)] transition-all"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent-soft)] hover:brightness-110 border border-[var(--c-accent-border)] min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[var(--c-accent-text)] transition-all whitespace-nowrap"
             >
               <ArrowDownToLine className="w-3.5 h-3.5" />
               Carry over ({todayData.carryoverTasks.length})
@@ -354,7 +354,7 @@ export function StandupCard({
           value={yesterdaySummary}
           onChange={(e) => setYesterdaySummary(e.target.value)}
           placeholder="Click Auto-fill to pull your completed focus sessions, or jot down highlights…"
-          className="w-full rounded-2xl cadence-input px-4 py-3 text-sm resize-y"
+          className="w-full rounded-2xl cadence-input px-4 py-3 text-base sm:text-sm resize-y"
         />
       </div>
 
@@ -441,7 +441,7 @@ export function StandupCard({
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <input
             type="text"
             value={newTaskTitle}
@@ -452,14 +452,14 @@ export function StandupCard({
                 addTask();
               }
             }}
-            placeholder="Add a planned task and press Enter…"
-            className="flex-1 rounded-xl cadence-input px-3.5 py-2 text-sm"
+            placeholder="Add a task…"
+            className="min-w-0 flex-1 min-h-[44px] rounded-xl cadence-input px-3.5 py-2 text-base sm:text-sm"
           />
           <select
             value={newTaskPoms}
             onChange={(e) => setNewTaskPoms(Number(e.target.value))}
             aria-label="Estimated pomodoros"
-            className="rounded-xl cadence-select px-2 py-2 text-xs"
+            className="shrink-0 min-h-[44px] rounded-xl cadence-select px-2.5 py-2 text-xs whitespace-nowrap"
           >
             {[1, 2, 3, 4, 6].map((n) => (
               <option key={n} value={n}>
@@ -470,7 +470,7 @@ export function StandupCard({
           <button
             type="button"
             onClick={addTask}
-            className="p-2 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white transition-colors"
+            className="shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white transition-colors"
             aria-label="Add task"
           >
             <Plus className="w-4 h-4" />
@@ -510,7 +510,7 @@ export function StandupCard({
             ))}
           </div>
         )}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <input
             type="text"
             value={newBlockerTitle}
@@ -521,74 +521,78 @@ export function StandupCard({
                 addBlocker();
               }
             }}
-            placeholder="Flag a blocker (e.g., Waiting on staging DB)…"
-            className="flex-1 min-w-[180px] rounded-xl cadence-input px-3.5 py-2 text-xs"
+            placeholder="Flag a blocker (optional)…"
+            className="min-w-0 flex-1 min-h-[42px] rounded-xl cadence-input px-3.5 py-2 text-base sm:text-xs"
           />
-          <select
-            value={newBlockerSeverity}
-            onChange={(e) => setNewBlockerSeverity(e.target.value as BlockerSeverity)}
-            aria-label="Blocker severity"
-            className="rounded-xl cadence-select px-2.5 py-2 text-xs"
-          >
-            <option value="LOW">Low</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HIGH">High</option>
-          </select>
-          {isTeamWorkspace && members.length > 1 && (
+          <div className="flex items-center gap-2 shrink-0">
             <select
-              value={newBlockerAssignee}
-              onChange={(e) => setNewBlockerAssignee(e.target.value)}
-              aria-label="Assign teammate"
-              className="rounded-xl cadence-select px-2.5 py-2 text-xs"
+              value={newBlockerSeverity}
+              onChange={(e) => setNewBlockerSeverity(e.target.value as BlockerSeverity)}
+              aria-label="Blocker severity"
+              className="flex-1 sm:flex-initial min-h-[42px] rounded-xl cadence-select px-2.5 py-2 text-xs"
             >
-              <option value="">Assign…</option>
-              {members.map((m) => (
-                <option key={m.userId} value={m.userId}>
-                  {m.displayName}
-                </option>
-              ))}
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
             </select>
-          )}
-          <button
-            type="button"
-            onClick={addBlocker}
-            className="px-3 py-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface-elevated)] hover:bg-[var(--c-sun-soft)] text-xs font-medium text-[var(--c-ink)] transition-colors"
-          >
-            Add
-          </button>
+            {isTeamWorkspace && members.length > 1 && (
+              <select
+                value={newBlockerAssignee}
+                onChange={(e) => setNewBlockerAssignee(e.target.value)}
+                aria-label="Assign teammate"
+                className="flex-1 sm:flex-initial min-h-[42px] rounded-xl cadence-select px-2.5 py-2 text-xs"
+              >
+                <option value="">Assign…</option>
+                {members.map((m) => (
+                  <option key={m.userId} value={m.userId}>
+                    {m.displayName}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              onClick={addBlocker}
+              className="shrink-0 min-h-[42px] px-4 py-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface-elevated)] hover:bg-[var(--c-sun-soft)] text-xs font-semibold text-[var(--c-ink)] transition-colors whitespace-nowrap"
+            >
+              Add
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Footer: Mood selector + Save/Submit */}
-      <div className="pt-3 border-t border-[var(--c-border)] flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs text-[var(--c-ink-soft)] mr-1">Energy:</span>
-          {MOODS.map((m) => {
-            const active = moodScore === m.score;
-            return (
-              <button
-                key={m.score}
-                type="button"
-                title={m.label}
-                onClick={() => setMoodScore(active ? null : m.score)}
-                className={`w-7 h-7 rounded-lg text-xs font-semibold transition-all border ${
-                  active
-                    ? 'bg-[#FACC15] border-[#EAB308] text-[#112218] scale-105 shadow-xs'
-                    : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-muted)] hover:border-[var(--c-sun-border)]'
-                }`}
-              >
-                {m.score}
-              </button>
-            );
-          })}
+      <div className="pt-3 border-t border-[var(--c-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center justify-between sm:justify-start gap-2">
+          <span className="text-xs text-[var(--c-ink-soft)]">Energy:</span>
+          <div className="flex items-center gap-1.5">
+            {MOODS.map((m) => {
+              const active = moodScore === m.score;
+              return (
+                <button
+                  key={m.score}
+                  type="button"
+                  title={m.label}
+                  onClick={() => setMoodScore(active ? null : m.score)}
+                  className={`w-9 h-9 sm:w-8 sm:h-8 rounded-lg text-xs font-semibold transition-all border ${
+                    active
+                      ? 'bg-[#FACC15] border-[#EAB308] text-[#112218] scale-105 shadow-xs'
+                      : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-muted)] hover:border-[var(--c-sun-border)]'
+                  }`}
+                >
+                  {m.score}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             disabled={saveMutation.isPending}
             onClick={() => saveMutation.mutate('DRAFT')}
-            className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface-elevated)] hover:bg-[var(--c-surface-soft)] px-4 py-2 text-xs font-semibold text-[var(--c-ink)] transition-colors disabled:opacity-60"
+            className="flex-1 sm:flex-initial min-h-[44px] rounded-xl border border-[var(--c-border)] bg-[var(--c-surface-elevated)] hover:bg-[var(--c-surface-soft)] px-4 py-2 text-xs font-semibold text-[var(--c-ink)] transition-colors disabled:opacity-60 whitespace-nowrap"
           >
             Save draft
           </button>
@@ -597,7 +601,7 @@ export function StandupCard({
             type="button"
             disabled={saveMutation.isPending}
             onClick={() => saveMutation.mutate('SUBMITTED')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#16A34A]/25 transition-colors disabled:opacity-60"
+            className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#16A34A]/25 transition-colors disabled:opacity-60 whitespace-nowrap"
           >
             <Send className="w-3.5 h-3.5" />
             {saveMutation.isPending

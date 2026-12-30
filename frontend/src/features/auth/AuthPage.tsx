@@ -109,30 +109,30 @@ export function AuthPage() {
 
   return (
     <div className="min-h-screen cadence-sun-glow flex flex-col">
-      <header className="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
-        <Link to="/" className="hover:opacity-90 transition-opacity">
-          <CadenceLogo size={34} />
+      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-between gap-2">
+        <Link to="/" className="hover:opacity-90 transition-opacity shrink-0 min-h-[40px] inline-flex items-center">
+          <CadenceLogo size={32} className="[&>span]:hidden min-[380px]:[&>span]:inline" />
         </Link>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3.5 py-1.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3.5 py-2 min-h-[40px] text-xs font-semibold text-[var(--c-sun-text)] transition-all whitespace-nowrap"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
             Explore features
           </Link>
-          <ThemeToggle />
+          <ThemeToggle className="min-w-[40px] min-h-[40px] flex items-center justify-center" />
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-6 pb-12 flex items-center">
-        <div className="w-full grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left editorial showcase */}
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pb-12 pt-2 sm:pt-4 flex items-center">
+        <div className="w-full grid lg:grid-cols-12 gap-9 lg:gap-14 items-center">
+          {/* Left editorial showcase (moves BELOW form on mobile so Sign In / Sign Up is above the fold!) */}
           <motion.section
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 space-y-6"
+            className="min-w-0 order-2 lg:order-1 lg:col-span-6 space-y-6"
           >
             <h1 className="text-4xl sm:text-5xl leading-[1.06] tracking-tight text-[var(--c-ink)] font-bold">
               Deep work that{' '}
@@ -179,15 +179,15 @@ export function AuthPage() {
             </div>
           </motion.section>
 
-          {/* Right auth card */}
+          {/* Right auth card (appears FIRST on mobile!) */}
           <motion.section
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 flex justify-center lg:justify-end"
+            className="min-w-0 order-1 lg:order-2 lg:col-span-6 flex justify-center lg:justify-end"
           >
-            <div className="w-full max-w-md cadence-card p-7 sm:p-9">
-              <div className="relative grid grid-cols-2 rounded-2xl bg-[var(--c-surface-soft)] border border-[var(--c-border)] p-1 mb-7">
+            <div className="w-full max-w-md cadence-card p-5 sm:p-9">
+              <div className="relative grid grid-cols-2 rounded-2xl bg-[var(--c-surface-soft)] border border-[var(--c-border)] p-1 mb-6 sm:mb-7">
                 {(['login', 'register'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -196,7 +196,7 @@ export function AuthPage() {
                       setMode(tab);
                       setFieldErrors({});
                     }}
-                    className={`relative z-10 py-2 text-sm font-medium rounded-xl transition-colors ${
+                    className={`relative z-10 min-h-[42px] py-2 text-sm font-medium rounded-xl transition-colors whitespace-nowrap ${
                       mode === tab ? 'text-[var(--c-ink)]' : 'text-[var(--c-ink-muted)] hover:text-[var(--c-ink)]'
                     }`}
                   >
@@ -251,7 +251,7 @@ export function AuthPage() {
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
                         placeholder="Alex Rivera"
-                        className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm"
+                        className="w-full min-h-[44px] rounded-xl cadence-input px-3.5 py-2.5 text-base sm:text-sm"
                       />
                       {fieldErrors['displayName'] && (
                         <p className="mt-1 text-xs text-[var(--c-danger-text)]">{fieldErrors['displayName']}</p>
@@ -271,7 +271,7 @@ export function AuthPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm"
+                    className="w-full min-h-[44px] rounded-xl cadence-input px-3.5 py-2.5 text-base sm:text-sm"
                   />
                   {fieldErrors['email'] && (
                     <p className="mt-1 text-xs text-[var(--c-danger-text)]">{fieldErrors['email']}</p>
@@ -289,7 +289,7 @@ export function AuthPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'login' ? 'Your password' : 'At least 8 characters'}
-                    className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm"
+                    className="w-full min-h-[44px] rounded-xl cadence-input px-3.5 py-2.5 text-base sm:text-sm"
                   />
                   {fieldErrors['password'] && (
                     <p className="mt-1 text-xs text-[var(--c-danger-text)]">{fieldErrors['password']}</p>
@@ -308,7 +308,7 @@ export function AuthPage() {
                   whileTap={{ scale: 0.985 }}
                   type="submit"
                   disabled={submitting}
-                  className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm py-3 px-4 shadow-lg shadow-[#16A34A]/25 transition-colors disabled:opacity-60"
+                  className="w-full min-h-[48px] mt-2 inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm py-3 px-4 shadow-lg shadow-[#16A34A]/25 transition-colors disabled:opacity-60"
                 >
                   {submitting
                     ? mode === 'login'

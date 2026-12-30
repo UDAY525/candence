@@ -285,12 +285,12 @@ export function ManageWorkspaceModal({
                 type="button"
                 disabled={createTeamAndInviteMutation.isPending}
                 onClick={() => createTeamAndInviteMutation.mutate()}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white text-sm font-semibold py-2.5 transition-colors disabled:opacity-60"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white text-sm font-semibold px-4 py-2.5 transition-colors disabled:opacity-60 whitespace-nowrap"
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="w-4 h-4 shrink-0" />
                 {createTeamAndInviteMutation.isPending
-                  ? 'Creating team & link…'
-                  : 'Create team & generate invite link'}
+                  ? 'Creating link…'
+                  : 'Create team & get link'}
               </button>
             </div>
           </div>

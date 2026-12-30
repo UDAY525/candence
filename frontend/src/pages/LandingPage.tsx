@@ -49,9 +49,9 @@ export function LandingPage() {
         className="sticky top-0 z-30 backdrop-blur-xl border-b border-[var(--c-border)] transition-colors"
         style={{ backgroundColor: 'var(--c-header-bg)' }}
       >
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="shrink-0">
-            <CadenceLogo size={34} />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link to="/" className="shrink-0 flex items-center min-h-[40px]">
+            <CadenceLogo size={32} className="[&>span]:hidden min-[390px]:[&>span]:inline" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[var(--c-ink-muted)]">
@@ -66,20 +66,20 @@ export function LandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle className="min-w-[40px] min-h-[40px] flex items-center justify-center" />
             <Link
               to="/auth?mode=login"
-              className="rounded-xl px-3.5 py-2 text-sm font-medium text-[var(--c-ink)] hover:bg-[var(--c-surface-soft)] transition-colors"
+              className="rounded-xl px-2.5 sm:px-3.5 py-2 min-h-[40px] inline-flex items-center text-xs sm:text-sm font-medium text-[var(--c-ink)] hover:bg-[var(--c-surface-soft)] transition-colors whitespace-nowrap"
             >
               Sign in
             </Link>
             <Link
               to="/auth?mode=register"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white text-sm font-semibold px-4 py-2 shadow-sm shadow-[#16A34A]/25 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 min-h-[40px] shadow-sm shadow-[#16A34A]/25 transition-colors whitespace-nowrap"
             >
               Get started
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
             </Link>
           </div>
         </div>
@@ -87,19 +87,19 @@ export function LandingPage() {
 
       {/* Hero Section */}
       <section className="cadence-sun-glow border-b border-[var(--c-border)]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 py-16 sm:py-22 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 grid lg:grid-cols-12 gap-9 lg:gap-12 items-center">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 space-y-6"
+            className="min-w-0 lg:col-span-6 space-y-5 sm:space-y-6"
           >
-            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-3.5 py-1 text-xs font-semibold text-[var(--c-sun-text)]">
-              <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-3 py-1 text-[11px] sm:text-xs font-semibold text-[var(--c-sun-text)]">
+              <span className="w-2 h-2 rounded-full bg-[#22C55E] shrink-0" />
               Free to use · Solo or Team Workspaces
             </span>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.55rem] leading-[1.05] tracking-tight font-extrabold text-[var(--c-ink)]">
+            <h1 className="text-[2.15rem] sm:text-5xl lg:text-[3.55rem] leading-[1.08] tracking-tight font-extrabold text-[var(--c-ink)]">
               Focus timers that{' '}
               <span
                 className="font-normal italic text-[#22C55E]"
@@ -110,35 +110,35 @@ export function LandingPage() {
               your daily standup.
             </h1>
 
-            <p className="text-base sm:text-lg text-[var(--c-ink-muted)] leading-relaxed max-w-xl">
+            <p className="text-[0.95rem] sm:text-lg text-[var(--c-ink-muted)] leading-relaxed max-w-xl">
               Cadence brings a server-synced deep work timer, one-click auto-filled async standups, gentle team presence, and workday-aware streaks into one calm workspace.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
               <Link
                 to="/auth?mode=register"
-                className="inline-flex items-center gap-2 rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm px-6 py-3.5 shadow-lg shadow-[#16A34A]/25 transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm px-6 py-3.5 min-h-[48px] shadow-lg shadow-[#16A34A]/25 transition-all hover:-translate-y-0.5 whitespace-nowrap"
               >
                 Create free workspace
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex items-center gap-2 rounded-2xl bg-[var(--c-surface)] hover:bg-[var(--c-surface-soft)] border border-[var(--c-border-strong)] text-[var(--c-ink)] font-medium text-sm px-5 py-3.5 transition-colors"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-surface)] hover:bg-[var(--c-surface-soft)] border border-[var(--c-border-strong)] text-[var(--c-ink)] font-medium text-sm px-5 py-3.5 min-h-[48px] transition-colors whitespace-nowrap"
               >
                 See how it works
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs text-[var(--c-ink-muted)]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-[var(--c-ink-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#22C55E]" /> No credit card needed
+                <Check className="w-3.5 h-3.5 text-[#22C55E] shrink-0" /> No credit card needed
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#22C55E]" /> Instant personal workspace
+                <Check className="w-3.5 h-3.5 text-[#22C55E] shrink-0" /> Instant personal workspace
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#22C55E]" /> Weekends never break streaks
+                <Check className="w-3.5 h-3.5 text-[#22C55E] shrink-0" /> Weekends never break streaks
               </span>
             </div>
           </motion.div>
@@ -147,7 +147,7 @@ export function LandingPage() {
             initial={{ opacity: 0, y: 22, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 relative"
+            className="min-w-0 lg:col-span-6 relative"
           >
             <div className="cadence-art-frame rounded-[2.2rem] p-3.5">
               <img
@@ -261,9 +261,9 @@ export function LandingPage() {
       </section>
 
       {/* Deep-Dive Visual Section 1: Zero-Memory Standups */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-6 py-10">
-        <div className="cadence-card p-6 sm:p-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-6 space-y-4">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div className="cadence-card p-5 sm:p-10 grid lg:grid-cols-12 gap-7 lg:gap-12 items-center">
+          <div className="min-w-0 lg:col-span-6 space-y-4">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-3 py-1 text-xs font-semibold text-[var(--c-sun-text)]">
               Zero-memory updates
             </span>
@@ -279,16 +279,16 @@ export function LandingPage() {
                 'Late-night 00:00–02:59 AM grace window for yesterday',
                 'Optional 1–5 daily energy check-in',
               ].map((line) => (
-                <li key={line} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#22C55E] shrink-0" />
+                <li key={line} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#22C55E] shrink-0 mt-0.5" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="lg:col-span-6 flex justify-center">
-            <div className="w-full max-w-md rounded-3xl bg-[var(--c-surface-soft)] border border-[var(--c-border)] p-5 space-y-4">
+          <div className="min-w-0 lg:col-span-6 flex justify-center">
+            <div className="w-full max-w-md rounded-3xl bg-[var(--c-surface-soft)] border border-[var(--c-border)] p-4 sm:p-5 space-y-4">
               <div className="cadence-art-frame rounded-2xl p-2">
                 <img
                   src="/images/cadence-standup-empty.jpg"
@@ -297,14 +297,16 @@ export function LandingPage() {
                   className="w-full rounded-xl block"
                 />
               </div>
-              <div className="rounded-2xl bg-[var(--c-surface)] border border-[var(--c-border)] p-3.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-xs">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] text-[var(--c-accent-text)] px-2.5 py-1 font-semibold">
+              <div className="rounded-2xl bg-[var(--c-surface)] border border-[var(--c-border)] p-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] text-[var(--c-accent-text)] px-2.5 py-1 font-semibold whitespace-nowrap shrink-0">
                     <BellRing className="w-3 h-3" /> Auto-filled
                   </span>
-                  <span className="text-[var(--c-ink-muted)]">3 sessions · 125m</span>
+                  <span className="text-[var(--c-ink-muted)] whitespace-nowrap">3 sessions · 125m</span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#22C55E]">Ready to post</span>
+                <span className="text-[11px] font-semibold text-[#22C55E] whitespace-nowrap shrink-0">
+                  Ready to post
+                </span>
               </div>
             </div>
           </div>
@@ -312,37 +314,39 @@ export function LandingPage() {
       </section>
 
       {/* Deep-Dive Visual Section 2: Analytics & Streaks */}
-      <section className="max-w-6xl mx-auto px-5 sm:px-6 py-10">
-        <div className="cadence-card p-6 sm:p-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-6 order-2 lg:order-1">
-            <div className="rounded-3xl bg-[var(--c-surface-soft)] border border-[var(--c-border)] p-5 space-y-4">
-              <div className="flex items-center justify-between">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div className="cadence-card p-5 sm:p-10 grid lg:grid-cols-12 gap-7 lg:gap-12 items-center">
+          <div className="min-w-0 lg:col-span-6 order-2 lg:order-1">
+            <div className="rounded-3xl bg-[var(--c-surface-soft)] border border-[var(--c-border)] p-4 sm:p-5 space-y-4 overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[var(--c-ink)]">12-week focus rhythm</span>
-                <div className="inline-flex items-center gap-2 text-[11px]">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-2.5 py-0.5 font-semibold text-[var(--c-sun-text)]">
+                <div className="inline-flex items-center gap-1.5 text-[11px] shrink-0">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-2 py-0.5 font-semibold text-[var(--c-sun-text)] whitespace-nowrap">
                     <Flame className="w-3 h-3" /> 14d
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] px-2.5 py-0.5 font-semibold text-[var(--c-accent-text)]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] px-2 py-0.5 font-semibold text-[var(--c-accent-text)] whitespace-nowrap">
                     <Snowflake className="w-3 h-3" /> 2/2
                   </span>
                 </div>
               </div>
-              <div className="flex gap-1.5 overflow-hidden justify-center py-2">
-                {HEATMAP_SAMPLE.map((col, ci) => (
-                  <div key={ci} className="flex flex-col gap-1.5">
-                    {col.map((lvl, ri) => (
-                      <div
-                        key={ri}
-                        className="relative w-6 h-6 sm:w-7 sm:h-7 rounded-md"
-                        style={{ backgroundColor: sampleColor(lvl, isDark) }}
-                      >
-                        {lvl >= 2 && (
-                          <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#FDE047]" />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ))}
+              <div className="w-full overflow-x-auto pb-1">
+                <div className="inline-flex gap-1 sm:gap-1.5 mx-auto">
+                  {HEATMAP_SAMPLE.map((col, ci) => (
+                    <div key={ci} className="flex flex-col gap-1 sm:gap-1.5 shrink-0">
+                      {col.map((lvl, ri) => (
+                        <div
+                          key={ri}
+                          className="relative w-5 h-5 sm:w-7 sm:h-7 rounded-[5px] sm:rounded-md"
+                          style={{ backgroundColor: sampleColor(lvl, isDark) }}
+                        >
+                          {lvl >= 2 && (
+                            <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 w-1.5 h-1.5 rounded-full bg-[#FDE047]" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center pt-1">
                 {[
@@ -350,16 +354,16 @@ export function LandingPage() {
                   { k: 'Consistency', v: '100%' },
                   { k: 'Best window', v: '10–11 AM' },
                 ].map((stat) => (
-                  <div key={stat.k} className="rounded-xl bg-[var(--c-surface)] border border-[var(--c-border)] py-2.5">
-                    <div className="text-sm font-bold tabular-nums text-[var(--c-ink)]">{stat.v}</div>
-                    <div className="text-[10px] text-[var(--c-ink-soft)]">{stat.k}</div>
+                  <div key={stat.k} className="min-w-0 rounded-xl bg-[var(--c-surface)] border border-[var(--c-border)] px-1.5 py-2.5">
+                    <div className="text-xs sm:text-sm font-bold tabular-nums text-[var(--c-ink)] whitespace-nowrap">{stat.v}</div>
+                    <div className="text-[10px] text-[var(--c-ink-soft)] truncate">{stat.k}</div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6 order-1 lg:order-2 space-y-4">
+          <div className="min-w-0 lg:col-span-6 order-1 lg:order-2 space-y-4">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] px-3 py-1 text-xs font-semibold text-[var(--c-accent-text)]">
               Fair habit loops
             </span>
@@ -507,10 +511,10 @@ export function LandingPage() {
                 Start free in seconds. Your personal workspace is created the moment you join.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto shrink-0">
               <Link
                 to="/auth?mode=register"
-                className="inline-flex items-center gap-2 rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm px-6 py-3.5 shadow-lg shadow-[#16A34A]/25 transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm px-6 py-3.5 shadow-lg shadow-[#16A34A]/25 transition-colors whitespace-nowrap"
               >
                 Start free now
                 <ArrowRight className="w-4 h-4" />
@@ -522,16 +526,16 @@ export function LandingPage() {
 
       {/* Minimal footer */}
       <footer className="border-t border-[var(--c-border)] bg-[var(--c-surface)]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--c-ink-soft)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--c-ink-soft)]">
           <CadenceLogo size={26} />
-          <div className="flex items-center gap-5">
-            <Link to="/auth?mode=login" className="hover:text-[var(--c-ink)] transition-colors">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link to="/auth?mode=login" className="py-1.5 hover:text-[var(--c-ink)] transition-colors whitespace-nowrap">
               Sign in
             </Link>
-            <Link to="/auth?mode=register" className="hover:text-[var(--c-ink)] transition-colors">
+            <Link to="/auth?mode=register" className="py-1.5 hover:text-[var(--c-ink)] transition-colors whitespace-nowrap">
               Create workspace
             </Link>
-            <span>Async standups &amp; focus rhythm</span>
+            <span className="whitespace-nowrap">Async standups &amp; focus rhythm</span>
           </div>
         </div>
       </footer>
