@@ -1,0 +1,38 @@
+# Set DOMAIN=cadence.yourdomain.com (or free DuckDNS subdomain) for automatic HTTPS.
+# Leaving DOMAIN=:80 serves plain HTTP on the VM IP for quick initial testing.
+{$DOMAIN::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# SSE stream: disable buffering so real-time timer & presence events push instantly
+	handle /api/v1/events/stream* {
+		reverse_proxy backend:8080 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# REST API & Actuator health
+	handle /api/* {
+		reverse_proxy backend:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle /actuator/health {
+		reverse_proxy backend:8080
+	}
+
+	# React SPA served by Nginx
+	handle {
+		reverse_proxy frontend:80
+	}
+}

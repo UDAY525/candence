@@ -11,6 +11,8 @@ node_modules/
 # Environment & secrets
 .env
 .env.local
+.env.prod
+.env.cloud
 .env.*.local
 
 # Logs & temp
@@ -20,6 +22,7 @@ node_modules/
 # IDE & OS
 .idea/
 .vscode/
+.wrangler/
 *.iml
 .DS_Store
 Thumbs.db

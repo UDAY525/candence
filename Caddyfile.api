@@ -1,0 +1,27 @@
+# Set API_DOMAIN=cadence-api.duckdns.org (or api.yourdomain.com) for automatic Let's Encrypt HTTPS.
+{$API_DOMAIN::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# SSE stream: disable buffering so real-time timer & presence updates push immediately
+	handle /api/v1/events/stream* {
+		reverse_proxy backend:8080 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# All REST API and health endpoints
+	handle {
+		reverse_proxy backend:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+}
