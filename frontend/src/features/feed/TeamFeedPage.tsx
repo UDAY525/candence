@@ -7,6 +7,7 @@ import {
   Clock,
   Filter,
   ShieldAlert,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -24,9 +25,10 @@ import { Modal } from '../../components/Modal';
 interface TeamFeedPageProps {
   workspace: WorkspaceSummary;
   members: WorkspaceMember[];
+  onOpenInvite: () => void;
 }
 
-export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
+export function TeamFeedPage({ workspace, members, onOpenInvite }: TeamFeedPageProps) {
   const queryClient = useQueryClient();
   const [date, setDate] = useState(() => todayLocalIso());
   const [memberFilter, setMemberFilter] = useState('');
@@ -75,28 +77,27 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#14261C]">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--c-ink)]">
             Async standup feed
           </h1>
-          <p className="text-sm text-[#53685A] mt-0.5">
+          <p className="text-sm text-[var(--c-ink-muted)] mt-0.5">
             {workspace.name} · {formatShortDate(date)}
           </p>
         </div>
 
-        {/* Filters */}
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="rounded-xl border border-[#DCE5DA] bg-white px-3 py-2 text-xs text-[#14261C] focus:outline-none focus:border-[#16A34A]"
+            className="rounded-xl cadence-input px-3 py-2 text-xs"
           />
           {members.length > 1 && (
             <select
               value={memberFilter}
               onChange={(e) => setMemberFilter(e.target.value)}
               aria-label="Filter by member"
-              className="rounded-xl border border-[#DCE5DA] bg-white px-3 py-2 text-xs text-[#53685A] focus:outline-none focus:border-[#16A34A]"
+              className="rounded-xl cadence-select px-3 py-2 text-xs"
             >
               <option value="">All members</option>
               {members.map((m) => (
@@ -109,22 +110,30 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
           <button
             type="button"
             onClick={() => setOnlyBlocked((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
               onlyBlocked
-                ? 'bg-[#FEF9C3] border-[#FDE047] text-[#14261C]'
-                : 'bg-white border-[#DCE5DA] text-[#53685A] hover:bg-[#F3F7F2]'
+                ? 'bg-[var(--c-sun-soft)] border-[var(--c-sun-border)] text-[var(--c-sun-text)]'
+                : 'bg-[var(--c-surface)] border-[var(--c-border)] text-[var(--c-ink-muted)] hover:bg-[var(--c-surface-soft)]'
             }`}
           >
             <Filter className="w-3.5 h-3.5" />
             Open blockers
+          </button>
+          <button
+            type="button"
+            onClick={onOpenInvite}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white px-3.5 py-2 text-xs font-semibold transition-colors"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            Invite
           </button>
         </div>
       </div>
 
       {/* Live Presence Bar */}
       <div className="cadence-card p-4 flex flex-wrap items-center gap-3">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#53685A] mr-1">
-          <Users className="w-4 h-4 text-[#15803D]" />
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--c-ink-muted)] mr-1">
+          <Users className="w-4 h-4 text-[#22C55E]" />
           Presence:
         </span>
         {members.map((m) => {
@@ -137,16 +146,16 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
               key={m.userId}
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs ${
                 running
-                  ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#14532D]'
-                  : 'bg-[#FAFAF6] border-[#E4EBE2] text-[#53685A]'
+                  ? 'bg-[var(--c-accent-soft)] border-[var(--c-accent-border)] text-[var(--c-accent-text)]'
+                  : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-muted)]'
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  running ? 'bg-[#16A34A] animate-pulse' : 'bg-[#FACC15]'
+                  running ? 'bg-[#22C55E] animate-pulse' : 'bg-[#FACC15]'
                 }`}
               />
-              <span className="font-medium text-[#14261C]">{m.displayName}</span>
+              <span className="font-medium text-[var(--c-ink)]">{m.displayName}</span>
               <span className="text-[11px] tabular-nums">
                 {running ? `Focusing · ${minsLeft}m left` : 'Available'}
               </span>
@@ -157,15 +166,15 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
 
       {/* Pending Members */}
       {feed && feed.pendingMembers.length > 0 && (
-        <div className="rounded-2xl bg-[#FEFCE8] border border-[#FEF08A] px-4 py-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#854D0E] mr-1">
+        <div className="rounded-2xl bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-4 py-3 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--c-sun-text)] mr-1">
             <Clock className="w-3.5 h-3.5" />
             Waiting on:
           </span>
           {feed.pendingMembers.map((p) => (
             <span
               key={p.userId}
-              className="rounded-full bg-white border border-[#FDE047]/70 px-2.5 py-0.5 text-xs text-[#14261C]"
+              className="rounded-full bg-[var(--c-surface)] border border-[var(--c-sun-border)] px-2.5 py-0.5 text-xs text-[var(--c-ink)]"
             >
               {p.displayName}
             </span>
@@ -177,7 +186,7 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
       {feedQuery.isLoading ? (
         <div className="grid gap-4 animate-pulse">
           {[1, 2].map((k) => (
-            <div key={k} className="cadence-card h-44 bg-[#F3F7F2]" />
+            <div key={k} className="cadence-card h-44 bg-[var(--c-surface-soft)]" />
           ))}
         </div>
       ) : feed && feed.entries.length > 0 ? (
@@ -192,21 +201,21 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#DCFCE7] border border-[#86EFAC] text-[#14532D] font-semibold text-sm flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] text-[var(--c-accent-text)] font-bold text-sm flex items-center justify-center">
                     {getInitials(entry.authorDisplayName)}
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-[#14261C]">
+                    <div className="text-sm font-semibold text-[var(--c-ink)]">
                       {entry.authorDisplayName}
                     </div>
-                    <div className="text-xs text-[#7B8E80]">
+                    <div className="text-xs text-[var(--c-ink-soft)]">
                       Posted {formatTimeClock(entry.standup.submittedAt)}
                       {entry.standup.moodScore ? ` · Energy ${entry.standup.moodScore}/5` : ''}
                     </div>
                   </div>
                 </div>
                 {entry.hasOpenBlockers && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-3 py-1 text-xs font-medium text-red-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-danger-soft)] border border-[var(--c-danger-border)] px-3 py-1 text-xs font-medium text-[var(--c-danger-text)]">
                     <ShieldAlert className="w-3.5 h-3.5" />
                     Has blocker
                   </span>
@@ -215,16 +224,16 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
 
               <div className="grid md:grid-cols-2 gap-5">
                 <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#7B8E80] mb-1.5">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--c-ink-soft)] mb-1.5">
                     Completed
                   </h3>
-                  <p className="text-sm text-[#14261C] whitespace-pre-wrap leading-relaxed">
+                  <p className="text-sm text-[var(--c-ink)] whitespace-pre-wrap leading-relaxed">
                     {entry.standup.yesterdaySummary || '—'}
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#7B8E80] mb-1.5">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--c-ink-soft)] mb-1.5">
                     Plan for today
                   </h3>
                   {entry.standup.todayPlan.length > 0 ? (
@@ -233,25 +242,25 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
                         <li key={task.id} className="flex items-center gap-2 text-sm">
                           <CheckCircle2
                             className={`w-4 h-4 shrink-0 ${
-                              task.completed ? 'text-[#16A34A]' : 'text-[#C5D3C2]'
+                              task.completed ? 'text-[#22C55E]' : 'text-[var(--c-border-strong)]'
                             }`}
                           />
-                          <span className={task.completed ? 'line-through text-[#7B8E80]' : 'text-[#14261C]'}>
+                          <span className={task.completed ? 'line-through text-[var(--c-ink-soft)]' : 'text-[var(--c-ink)]'}>
                             {task.title}
                           </span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-[#7B8E80]">No tasks listed.</p>
+                    <p className="text-sm text-[var(--c-ink-soft)]">No tasks listed.</p>
                   )}
                 </div>
               </div>
 
               {/* Blockers lifecycle */}
               {entry.standup.blockers.length > 0 && (
-                <div className="pt-3 border-t border-[#EDF2EC] space-y-2">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#7B8E80]">
+                <div className="pt-3 border-t border-[var(--c-border)] space-y-2">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--c-ink-soft)]">
                     Blockers
                   </h3>
                   {entry.standup.blockers.map((b) => (
@@ -259,25 +268,25 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
                       key={b.id}
                       className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
                         b.status === 'RESOLVED'
-                          ? 'bg-[#F0FDF4] border-[#BBF7D0]'
+                          ? 'bg-[var(--c-accent-soft)] border-[var(--c-accent-border)]'
                           : b.status === 'ACKNOWLEDGED'
-                            ? 'bg-[#FEFCE8] border-[#FDE047]'
-                            : 'bg-red-50/70 border-red-200'
+                            ? 'bg-[var(--c-sun-soft)] border-[var(--c-sun-border)]'
+                            : 'bg-[var(--c-danger-soft)] border-[var(--c-danger-border)]'
                       }`}
                     >
                       <div className="flex items-start gap-2.5 min-w-0">
                         <AlertTriangle
                           className={`w-4 h-4 shrink-0 mt-0.5 ${
                             b.status === 'RESOLVED'
-                              ? 'text-[#16A34A]'
+                              ? 'text-[#22C55E]'
                               : b.status === 'ACKNOWLEDGED'
-                                ? 'text-[#CA8A04]'
-                                : 'text-red-600'
+                                ? 'text-[#FACC15]'
+                                : 'text-[#F87171]'
                           }`}
                         />
                         <div>
-                          <div className="font-semibold text-[#14261C]">{b.title}</div>
-                          <div className="text-[#53685A] mt-0.5">
+                          <div className="font-semibold text-[var(--c-ink)]">{b.title}</div>
+                          <div className="text-[var(--c-ink-muted)] mt-0.5">
                             {b.severity} · {b.status}
                             {b.resolutionNote ? ` — "${b.resolutionNote}"` : ''}
                           </div>
@@ -296,7 +305,7 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
                                   status: 'ACKNOWLEDGED',
                                 })
                               }
-                              className="rounded-xl bg-[#FEF9C3] hover:bg-[#FEF08A] border border-[#FDE047] px-3 py-1.5 font-medium text-[#14261C] transition-colors"
+                              className="rounded-xl bg-[#FACC15] hover:bg-[#EAB308] px-3 py-1.5 font-semibold text-[#112218] transition-colors"
                             >
                               Acknowledge
                             </button>
@@ -307,7 +316,7 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
                               setResolvingBlocker(b);
                               setResolutionNote(b.resolutionNote ?? '');
                             }}
-                            className="rounded-xl bg-[#15803D] hover:bg-[#166534] px-3 py-1.5 font-medium text-white transition-colors"
+                            className="rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] px-3 py-1.5 font-semibold text-white transition-colors"
                           >
                             Resolve
                           </button>
@@ -324,21 +333,32 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="cadence-card p-10 text-center flex flex-col items-center gap-4"
+          className="cadence-card p-10 text-center flex flex-col items-center gap-5"
         >
-          <img
-            src="/images/cadence-standup-empty.jpg"
-            alt="Calm async standup cards illustration"
-            className="w-64 max-w-full rounded-2xl"
-          />
-          <div>
-            <h2 className="text-lg font-semibold text-[#14261C]">Quiet feed so far</h2>
-            <p className="mt-1 text-sm text-[#53685A] max-w-sm">
+          <div className="cadence-art-frame rounded-2xl p-2">
+            <img
+              src="/images/cadence-standup-empty.jpg"
+              alt="Calm async standup cards illustration"
+              loading="eager"
+              className="w-64 max-w-full rounded-xl block"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-lg font-bold text-[var(--c-ink)]">Quiet feed so far</h2>
+            <p className="text-sm text-[var(--c-ink-muted)] max-w-sm">
               {onlyBlocked
                 ? 'No open blockers for this day — smooth sailing!'
-                : 'No standups have been submitted for this date yet. Post yours from the Hub.'}
+                : 'Post your update from the Hub or invite teammates to align asynchronously.'}
             </p>
           </div>
+          <button
+            type="button"
+            onClick={onOpenInvite}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-4 py-2 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            Invite teammates
+          </button>
         </motion.div>
       )}
 
@@ -350,7 +370,7 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
       >
         <div className="space-y-4">
           <div>
-            <label htmlFor="res-note" className="block text-xs font-medium text-[#53685A] mb-1.5">
+            <label htmlFor="res-note" className="block text-xs font-medium text-[var(--c-ink-muted)] mb-1.5">
               Resolution note (optional)
             </label>
             <textarea
@@ -359,14 +379,14 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
               value={resolutionNote}
               onChange={(e) => setResolutionNote(e.target.value)}
               placeholder="e.g., Provisioned staging credentials and verified connection"
-              className="w-full rounded-2xl border border-[#DCE5DA] bg-[#FAFAF6] px-4 py-2.5 text-sm text-[#14261C] focus:outline-none focus:border-[#16A34A] focus:ring-4 focus:ring-[#DCFCE7]"
+              className="w-full rounded-2xl cadence-input px-4 py-2.5 text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setResolvingBlocker(null)}
-              className="rounded-xl border border-[#DCE5DA] px-4 py-2 text-xs font-medium text-[#53685A] hover:bg-[#F3F7F2]"
+              className="rounded-xl border border-[var(--c-border)] px-4 py-2 text-xs font-medium text-[var(--c-ink-muted)] hover:bg-[var(--c-surface-soft)]"
             >
               Cancel
             </button>
@@ -381,7 +401,7 @@ export function TeamFeedPage({ workspace, members }: TeamFeedPageProps) {
                   note: resolutionNote.trim() || 'Resolved',
                 });
               }}
-              className="rounded-xl bg-[#15803D] hover:bg-[#166534] px-4 py-2 text-xs font-semibold text-white transition-colors"
+              className="rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] px-4 py-2 text-xs font-semibold text-white transition-colors"
             >
               Mark resolved
             </button>

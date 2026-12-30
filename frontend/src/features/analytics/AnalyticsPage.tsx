@@ -24,6 +24,7 @@ import {
   TimerHistoryPageSchema,
   WeeklyRecapSchema,
 } from '../../schemas/api';
+import { useUiStore } from '../../stores/uiStore';
 import {
   formatHourWindow,
   formatMinutesCompact,
@@ -31,15 +32,17 @@ import {
   formatWeekdayShort,
 } from '../../lib/format';
 
-function heatColor(minutes: number): string {
-  if (minutes <= 0) return '#F1F5EF';
-  if (minutes < 25) return '#DCFCE7';
-  if (minutes < 60) return '#86EFAC';
-  if (minutes < 120) return '#22C55E';
-  return '#15803D';
+function heatColor(minutes: number, isDark: boolean): string {
+  if (minutes <= 0) return isDark ? '#18251D' : '#EFF3EC';
+  if (minutes < 25) return isDark ? '#1B4332' : '#DCFCE7';
+  if (minutes < 60) return isDark ? '#2D6A4F' : '#86EFAC';
+  if (minutes < 120) return isDark ? '#22C55E' : '#22C55E';
+  return isDark ? '#4ADE80' : '#15803D';
 }
 
 export function AnalyticsPage() {
+  const isDark = useUiStore((s) => s.theme) === 'dark';
+
   const heatmapQuery = useQuery({
     queryKey: ['analytics', 'heatmap'],
     queryFn: () =>
@@ -70,7 +73,6 @@ export function AnalyticsPage() {
   const recap = recapQuery.data;
   const heatmap = heatmapQuery.data;
 
-  // Group 84 days into 12 vertical week columns
   const weeks: Array<NonNullable<typeof heatmap>['days']> = [];
   if (heatmap) {
     for (let i = 0; i < heatmap.days.length; i += 7) {
@@ -87,10 +89,10 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#14261C]">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--c-ink)]">
           Rhythm &amp; analytics
         </h1>
-        <p className="text-sm text-[#53685A] mt-0.5">
+        <p className="text-sm text-[var(--c-ink-muted)] mt-0.5">
           Workday-aware streaks, 12-week focus heatmap, and weekly digest.
         </p>
       </div>
@@ -103,28 +105,28 @@ export function AnalyticsPage() {
             value: `${recap?.currentStreak ?? 0} days`,
             sub: `Best: ${recap?.longestStreak ?? 0} days`,
             icon: Flame,
-            badge: 'bg-[#FEF9C3] text-[#CA8A04]',
+            badge: 'bg-[var(--c-sun-soft)] text-[var(--c-sun-text)] border border-[var(--c-sun-border)]',
           },
           {
             label: 'Streak freezes',
             value: `${recap?.streakFreezes ?? 0} / 2`,
             sub: 'Earn 1 per 7 workdays',
             icon: Snowflake,
-            badge: 'bg-[#DCFCE7] text-[#15803D]',
+            badge: 'bg-[var(--c-accent-soft)] text-[var(--c-accent-text)] border border-[var(--c-accent-border)]',
           },
           {
             label: 'Weekly focus',
             value: `${recap?.totalFocusHours ?? 0}h`,
             sub: `${recap?.totalCompletedSessions ?? 0} sessions completed`,
             icon: Clock,
-            badge: 'bg-[#DCFCE7] text-[#15803D]',
+            badge: 'bg-[var(--c-accent-soft)] text-[var(--c-accent-text)] border border-[var(--c-accent-border)]',
           },
           {
             label: 'Standup consistency',
             value: `${recap?.standupConsistencyPct ?? 0}%`,
             sub: `${recap?.standupsSubmitted ?? 0}/${recap?.scheduledWorkDays ?? 5} workdays`,
             icon: CheckCircle2,
-            badge: 'bg-[#FEF9C3] text-[#CA8A04]',
+            badge: 'bg-[var(--c-sun-soft)] text-[var(--c-sun-text)] border border-[var(--c-sun-border)]',
           },
         ].map(({ label, value, sub, icon: Icon, badge }, idx) => (
           <motion.div
@@ -135,15 +137,15 @@ export function AnalyticsPage() {
             className="cadence-card cadence-card-hover p-5"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#53685A]">{label}</span>
+              <span className="text-xs font-medium text-[var(--c-ink-muted)]">{label}</span>
               <div className={`p-2 rounded-xl ${badge}`}>
                 <Icon className="w-4 h-4" />
               </div>
             </div>
-            <div className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-[#14261C]">
+            <div className="mt-3 text-2xl font-bold tracking-tight tabular-nums text-[var(--c-ink)]">
               {value}
             </div>
-            <div className="mt-1 text-xs text-[#7B8E80]">{sub}</div>
+            <div className="mt-1 text-xs text-[var(--c-ink-soft)]">{sub}</div>
           </motion.div>
         ))}
       </div>
@@ -158,16 +160,16 @@ export function AnalyticsPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-[#14261C]">12-week focus heatmap</h2>
-              <p className="text-xs text-[#7B8E80]">Yellow dot indicates a submitted standup</p>
+              <h2 className="text-base font-bold text-[var(--c-ink)]">12-week focus heatmap</h2>
+              <p className="text-xs text-[var(--c-ink-soft)]">Yellow dot indicates a submitted standup</p>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-[#7B8E80]">
+            <div className="flex items-center gap-1.5 text-[10px] text-[var(--c-ink-soft)]">
               <span>Less</span>
               {[0, 15, 45, 90, 150].map((m) => (
                 <span
                   key={m}
                   className="w-3 h-3 rounded-[4px]"
-                  style={{ backgroundColor: heatColor(m) }}
+                  style={{ backgroundColor: heatColor(m, isDark) }}
                 />
               ))}
               <span>More</span>
@@ -183,10 +185,10 @@ export function AnalyticsPage() {
                       key={day.date}
                       title={`${formatShortDate(day.date)}: ${formatMinutesCompact(day.focusMinutes)} · ${day.completedSessions} sessions${day.standupSubmitted ? ' · Standup ✓' : ''}`}
                       className="relative w-6 h-6 sm:w-7 sm:h-7 rounded-md transition-transform hover:scale-110"
-                      style={{ backgroundColor: heatColor(day.focusMinutes) }}
+                      style={{ backgroundColor: heatColor(day.focusMinutes, isDark) }}
                     >
                       {day.standupSubmitted && (
-                        <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#FDE047] ring-1 ring-[#14261C]/20" />
+                        <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#FDE047] ring-1 ring-black/25" />
                       )}
                     </div>
                   ))}
@@ -203,21 +205,35 @@ export function AnalyticsPage() {
           className="lg:col-span-5 cadence-card p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#14261C]">This week</h2>
-            <span className="text-xs text-[#7B8E80]">Focus minutes</span>
+            <h2 className="text-base font-bold text-[var(--c-ink)]">This week</h2>
+            <span className="text-xs text-[var(--c-ink-soft)]">Focus minutes</span>
           </div>
 
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EDF2EC" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#53685A' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#7B8E80' }} axisLine={false} tickLine={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={isDark ? '#203026' : '#EDF2EC'}
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="day"
+                  tick={{ fontSize: 11, fill: isDark ? '#A6B8AC' : '#4B6153' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: isDark ? '#758C7D' : '#718578' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip
-                  cursor={{ fill: '#F3F7F2' }}
+                  cursor={{ fill: isDark ? 'rgba(34,197,94,0.08)' : '#F1F5EE' }}
                   contentStyle={{
-                    background: '#FFFFFF',
-                    border: '1px solid #E4EBE2',
+                    background: isDark ? '#15211A' : '#FFFFFF',
+                    border: `1px solid ${isDark ? '#2D4436' : '#E1E8DE'}`,
+                    color: isDark ? '#EEF4F0' : '#112218',
                     borderRadius: 12,
                     fontSize: 12,
                   }}
@@ -226,7 +242,15 @@ export function AnalyticsPage() {
                   {chartData.map((entry, i) => (
                     <Cell
                       key={`cell-${i}`}
-                      fill={entry.standup ? '#15803D' : entry.minutes > 0 ? '#FACC15' : '#E4EBE2'}
+                      fill={
+                        entry.standup
+                          ? '#22C55E'
+                          : entry.minutes > 0
+                            ? '#FACC15'
+                            : isDark
+                              ? '#203026'
+                              : '#E1E8DE'
+                      }
                     />
                   ))}
                 </Bar>
@@ -234,22 +258,22 @@ export function AnalyticsPage() {
             </ResponsiveContainer>
           </div>
 
-          <div className="flex items-center justify-between rounded-2xl bg-[#FEFCE8] border border-[#FEF08A] px-4 py-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-[#53685A]">
-              <Sun className="w-4 h-4 text-[#CA8A04]" />
+          <div className="flex items-center justify-between rounded-2xl bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-4 py-3 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-[var(--c-ink-muted)]">
+              <Sun className="w-4 h-4 text-[#FACC15]" />
               Peak focus window
             </span>
-            <span className="font-semibold text-[#14261C]">
+            <span className="font-semibold text-[var(--c-ink)]">
               {formatHourWindow(recap?.bestFocusHour ?? null)}
             </span>
           </div>
 
-          <div className="flex items-center justify-between rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] px-4 py-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-[#53685A]">
-              <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
+          <div className="flex items-center justify-between rounded-2xl bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] px-4 py-3 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-[var(--c-ink-muted)]">
+              <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
               Blockers resolved
             </span>
-            <span className="font-semibold tabular-nums text-[#14261C]">
+            <span className="font-semibold tabular-nums text-[var(--c-ink)]">
               {recap?.blockersResolved ?? 0}
             </span>
           </div>
@@ -258,12 +282,12 @@ export function AnalyticsPage() {
 
       {/* Recent Focus Session Log */}
       <section className="cadence-card p-6 space-y-4">
-        <h2 className="text-base font-semibold text-[#14261C]">Recent focus sessions</h2>
+        <h2 className="text-base font-bold text-[var(--c-ink)]">Recent focus sessions</h2>
         {historyQuery.data && historyQuery.data.content.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#EDF2EC] text-[#7B8E80] uppercase tracking-wider text-[10px]">
+                <tr className="border-b border-[var(--c-border)] text-[var(--c-ink-soft)] uppercase tracking-wider text-[10px]">
                   <th className="pb-2.5 font-semibold">Session</th>
                   <th className="pb-2.5 font-semibold">Mode</th>
                   <th className="pb-2.5 font-semibold">Status</th>
@@ -271,35 +295,35 @@ export function AnalyticsPage() {
                   <th className="pb-2.5 font-semibold">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F3F7F2]">
+              <tbody className="divide-y divide-[var(--c-border)]">
                 {historyQuery.data.content.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#FAFAF6] transition-colors">
-                    <td className="py-3 font-medium text-[#14261C]">{s.label}</td>
-                    <td className="py-3 text-[#53685A]">{s.mode.replace('_', ' ')}</td>
+                  <tr key={s.id} className="hover:bg-[var(--c-surface-soft)] transition-colors">
+                    <td className="py-3 font-medium text-[var(--c-ink)]">{s.label}</td>
+                    <td className="py-3 text-[var(--c-ink-muted)]">{s.mode.replace('_', ' ')}</td>
                     <td className="py-3">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                           s.status === 'COMPLETED' || s.status === 'AUTO_COMPLETED'
-                            ? 'bg-[#DCFCE7] text-[#14532D]'
+                            ? 'bg-[var(--c-accent-soft)] text-[var(--c-accent-text)]'
                             : s.status === 'CANCELLED'
-                              ? 'bg-stone-100 text-stone-600'
-                              : 'bg-[#FEF9C3] text-[#854D0E]'
+                              ? 'bg-[var(--c-surface-soft)] text-[var(--c-ink-soft)]'
+                              : 'bg-[var(--c-sun-soft)] text-[var(--c-sun-text)]'
                         }`}
                       >
                         {s.status.replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="py-3 font-mono tabular-nums text-[#14261C]">
+                    <td className="py-3 font-mono tabular-nums text-[var(--c-ink)]">
                       {Math.round(s.accumulatedActiveSec / 60)}m
                     </td>
-                    <td className="py-3 text-[#7B8E80]">{formatShortDate(s.localDate)}</td>
+                    <td className="py-3 text-[var(--c-ink-soft)]">{formatShortDate(s.localDate)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <p className="text-sm text-[#7B8E80]">
+          <p className="text-sm text-[var(--c-ink-soft)]">
             Complete your first focus session in the Hub to see your log here.
           </p>
         )}

@@ -60,7 +60,7 @@ export function InviteAcceptPage() {
           <CadenceLogo size={38} />
         </div>
 
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#DCFCE7] text-[#15803D] flex items-center justify-center">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] text-[var(--c-accent-text)] flex items-center justify-center">
           {state === 'done' ? (
             <CheckCircle2 className="w-7 h-7" />
           ) : state === 'joining' ? (
@@ -71,8 +71,8 @@ export function InviteAcceptPage() {
         </div>
 
         <div>
-          <h1 className="text-xl font-semibold text-[#14261C]">Join team workspace</h1>
-          <p className="mt-1.5 text-sm text-[#53685A]">
+          <h1 className="text-xl font-bold text-[var(--c-ink)]">Join team workspace</h1>
+          <p className="mt-1.5 text-sm text-[var(--c-ink-muted)]">
             {message || 'Accept this invite to share async standups, see gentle focus presence, and resolve blockers together.'}
           </p>
         </div>
@@ -85,7 +85,7 @@ export function InviteAcceptPage() {
                 type="button"
                 disabled={state === 'joining'}
                 onClick={handleJoin}
-                className="w-full rounded-2xl bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm py-3 transition-colors disabled:opacity-60"
+                className="w-full rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm py-3 transition-colors disabled:opacity-60"
               >
                 {state === 'joining' ? 'Joining…' : 'Accept invite'}
               </motion.button>
@@ -93,7 +93,7 @@ export function InviteAcceptPage() {
             <button
               type="button"
               onClick={() => navigate('/', { replace: true })}
-              className="w-full rounded-2xl border border-[#DCE5DA] hover:bg-[#F3F7F2] text-[#14261C] font-medium text-sm py-2.5 transition-colors"
+              className="w-full rounded-2xl border border-[var(--c-border)] hover:bg-[var(--c-surface-soft)] text-[var(--c-ink)] font-medium text-sm py-2.5 transition-colors"
             >
               Back to dashboard
             </button>

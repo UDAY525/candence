@@ -45,18 +45,18 @@ interface DraftBlockerInput {
   assignedTo: string;
 }
 
-const MOODS: ReadonlyArray<{ score: number; label: string; tone: string }> = [
-  { score: 1, label: 'Drained', tone: 'hover:bg-stone-100' },
-  { score: 2, label: 'Low', tone: 'hover:bg-[#FEFCE8]' },
-  { score: 3, label: 'Steady', tone: 'hover:bg-[#FEF9C3]' },
-  { score: 4, label: 'Good', tone: 'hover:bg-[#ECFDF5]' },
-  { score: 5, label: 'Energized', tone: 'hover:bg-[#DCFCE7]' },
+const MOODS: ReadonlyArray<{ score: number; label: string }> = [
+  { score: 1, label: 'Drained' },
+  { score: 2, label: 'Low' },
+  { score: 3, label: 'Steady' },
+  { score: 4, label: 'Good' },
+  { score: 5, label: 'Energized' },
 ];
 
 const SEVERITY_BADGE: Record<BlockerSeverity, string> = {
-  LOW: 'bg-[#F3F7F2] text-[#53685A] border-[#E4EBE2]',
-  MEDIUM: 'bg-[#FEF9C3] text-[#854D0E] border-[#FDE047]',
-  HIGH: 'bg-red-50 text-red-700 border-red-200',
+  LOW: 'bg-[var(--c-surface-soft)] text-[var(--c-ink-muted)] border-[var(--c-border)]',
+  MEDIUM: 'bg-[var(--c-sun-soft)] text-[var(--c-sun-text)] border-[var(--c-sun-border)]',
+  HIGH: 'bg-[var(--c-danger-soft)] text-[var(--c-danger-text)] border-[var(--c-danger-border)]',
 };
 
 function createItemId(): string {
@@ -91,7 +91,6 @@ export function StandupCard({
   const [newBlockerSeverity, setNewBlockerSeverity] = useState<BlockerSeverity>('MEDIUM');
   const [newBlockerAssignee, setNewBlockerAssignee] = useState('');
 
-  // Sync local form state when switching workspace or loading today's standup
   useEffect(() => {
     const s = todayData.standup;
     setYesterdaySummary(s?.yesterdaySummary ?? '');
@@ -252,21 +251,21 @@ export function StandupCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-semibold text-[#14261C] tracking-tight">
+            <h2 className="text-lg font-bold text-[var(--c-ink)] tracking-tight">
               {targetYesterday ? "Yesterday's standup" : "Today's standup"}
             </h2>
             {isSubmitted ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] border border-[#86EFAC] px-2.5 py-0.5 text-[11px] font-medium text-[#14532D]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-accent-soft)] border border-[var(--c-accent-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--c-accent-text)]">
                 <CheckCircle2 className="w-3 h-3" />
                 Submitted
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF9C3] border border-[#FDE047] px-2.5 py-0.5 text-[11px] font-medium text-[#854D0E]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--c-sun-text)]">
                 Draft
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-xs text-[#7B8E80]">{formatShortDate(targetDate)}</p>
+          <p className="mt-0.5 text-xs text-[var(--c-ink-soft)]">{formatShortDate(targetDate)}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -274,16 +273,16 @@ export function StandupCard({
             type="button"
             disabled={autoFillMutation.isPending}
             onClick={() => autoFillMutation.mutate()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#FEF9C3] hover:bg-[#FEF08A] border border-[#FDE047]/80 px-3 py-1.5 text-xs font-medium text-[#14261C] transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3 py-1.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all disabled:opacity-60"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#CA8A04]" />
+            <Sparkles className="w-3.5 h-3.5" />
             {autoFillMutation.isPending ? 'Filling…' : 'Auto-fill'}
           </button>
           {todayData.carryoverTasks.length > 0 && (
             <button
               type="button"
               onClick={handleCarryOver}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#BBF7D0] px-3 py-1.5 text-xs font-medium text-[#15803D] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent-soft)] hover:brightness-110 border border-[var(--c-accent-border)] px-3 py-1.5 text-xs font-semibold text-[var(--c-accent-text)] transition-all"
             >
               <ArrowDownToLine className="w-3.5 h-3.5" />
               Carry over ({todayData.carryoverTasks.length})
@@ -294,22 +293,22 @@ export function StandupCard({
 
       {/* Edge case #8: 00:00-02:59 AM grace window toggle */}
       {todayData.graceWindowActive && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#FEFCE8] border border-[#FDE047]/70 px-3.5 py-2.5 text-xs">
-          <div className="flex items-center gap-2 text-[#14261C]">
-            <Moon className="w-3.5 h-3.5 text-[#CA8A04]" />
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-3.5 py-2.5 text-xs">
+          <div className="flex items-center gap-2 text-[var(--c-sun-text)]">
+            <Moon className="w-3.5 h-3.5" />
             <span>Late-night grace window active until 3:00 AM</span>
           </div>
           <button
             type="button"
             onClick={() => setTargetYesterday((v) => !v)}
-            className="font-semibold text-[#15803D] hover:underline whitespace-nowrap"
+            className="font-semibold text-[var(--c-accent-text)] hover:underline whitespace-nowrap"
           >
             {targetYesterday ? 'Switch to today' : 'Post for yesterday'}
           </button>
         </div>
       )}
 
-      {/* Edge case #16: Resurfaced unresolved blockers from prior days */}
+      {/* Edge case #16: Resurfaced unresolved blockers */}
       <AnimatePresence initial={false}>
         {unresolvedCarryover.length > 0 && (
           <motion.div
@@ -318,22 +317,22 @@ export function StandupCard({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="rounded-2xl bg-red-50/70 border border-red-200/80 p-3.5 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-red-700">
+            <div className="rounded-2xl bg-[var(--c-danger-soft)] border border-[var(--c-danger-border)] p-3.5 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--c-danger-text)]">
                 <AlertTriangle className="w-3.5 h-3.5" />
                 Unresolved blockers from earlier days
               </div>
               {unresolvedCarryover.map((b) => (
                 <div
                   key={b.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-white/90 border border-red-100 px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-[var(--c-surface)] border border-[var(--c-danger-border)] px-3 py-2 text-xs"
                 >
-                  <span className="text-[#14261C] font-medium truncate">{b.title}</span>
+                  <span className="text-[var(--c-ink)] font-medium truncate">{b.title}</span>
                   <button
                     type="button"
                     disabled={resolveBlockerMutation.isPending}
                     onClick={() => resolveBlockerMutation.mutate(b.id)}
-                    className="shrink-0 rounded-lg bg-[#DCFCE7] hover:bg-[#BBF7D0] text-[#14532D] font-medium px-2.5 py-1 transition-colors"
+                    className="shrink-0 rounded-lg bg-[var(--c-accent-soft)] hover:brightness-110 text-[var(--c-accent-text)] font-semibold px-2.5 py-1 transition-all"
                   >
                     Resolve
                   </button>
@@ -346,7 +345,7 @@ export function StandupCard({
 
       {/* Section 1: Yesterday / Completed */}
       <div className="space-y-1.5">
-        <label htmlFor="standup-yesterday" className="text-xs font-semibold uppercase tracking-wider text-[#7B8E80]">
+        <label htmlFor="standup-yesterday" className="text-[11px] font-semibold uppercase tracking-wider text-[var(--c-ink-soft)]">
           1. Yesterday / Completed
         </label>
         <textarea
@@ -355,17 +354,17 @@ export function StandupCard({
           value={yesterdaySummary}
           onChange={(e) => setYesterdaySummary(e.target.value)}
           placeholder="Click Auto-fill to pull your completed focus sessions, or jot down highlights…"
-          className="w-full rounded-2xl border border-[#DCE5DA] bg-[#FAFAF6] px-4 py-3 text-sm text-[#14261C] placeholder:text-[#8A9D90] focus:outline-none focus:border-[#16A34A] focus:ring-4 focus:ring-[#DCFCE7] transition-all resize-y"
+          className="w-full rounded-2xl cadence-input px-4 py-3 text-sm resize-y"
         />
       </div>
 
       {/* Section 2: Today's Plan checklist */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#7B8E80]">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--c-ink-soft)]">
             2. Today&apos;s Plan
           </span>
-          <span className="text-[11px] text-[#7B8E80] tabular-nums">
+          <span className="text-[11px] text-[var(--c-ink-soft)] tabular-nums">
             {todayPlan.filter((i) => i.completed).length}/{todayPlan.length} done
           </span>
         </div>
@@ -382,8 +381,8 @@ export function StandupCard({
                 transition={{ duration: 0.2 }}
                 className={`group flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 transition-colors ${
                   item.completed
-                    ? 'bg-[#F0FDF4]/70 border-[#DCFCE7]'
-                    : 'bg-white border-[#E4EBE2] hover:border-[#CDD9CB]'
+                    ? 'bg-[var(--c-accent-soft)] border-[var(--c-accent-border)]'
+                    : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] hover:border-[var(--c-border-strong)]'
                 }`}
               >
                 <button
@@ -396,8 +395,8 @@ export function StandupCard({
                   aria-label={item.completed ? 'Mark incomplete' : 'Mark complete'}
                   className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-all ${
                     item.completed
-                      ? 'bg-[#16A34A] border-[#16A34A] text-white'
-                      : 'border-[#C5D3C2] hover:border-[#16A34A]'
+                      ? 'bg-[#22C55E] border-[#22C55E] text-[#0A110D]'
+                      : 'border-[var(--c-border-strong)] hover:border-[#22C55E]'
                   }`}
                 >
                   {item.completed && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
@@ -405,14 +404,14 @@ export function StandupCard({
 
                 <span
                   className={`flex-1 text-sm leading-snug ${
-                    item.completed ? 'line-through text-[#7B8E80]' : 'text-[#14261C]'
+                    item.completed ? 'line-through text-[var(--c-ink-soft)]' : 'text-[var(--c-ink)]'
                   }`}
                 >
                   {item.title}
                 </span>
 
                 {item.estimatedPomodoros > 0 && (
-                  <span className="hidden sm:inline-flex items-center rounded-full bg-[#FEF9C3] px-2 py-0.5 text-[10px] font-semibold text-[#854D0E] tabular-nums">
+                  <span className="hidden sm:inline-flex items-center rounded-full bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-2 py-0.5 text-[10px] font-semibold text-[var(--c-sun-text)] tabular-nums">
                     {item.estimatedPomodoros}p
                   </span>
                 )}
@@ -422,7 +421,7 @@ export function StandupCard({
                     type="button"
                     onClick={() => focusOnTask(item)}
                     title="Focus on this task"
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#DCFCE7] hover:bg-[#15803D] text-[#15803D] hover:text-white px-2.5 py-1 text-[11px] font-medium transition-colors"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[var(--c-accent-soft)] hover:bg-[var(--c-accent)] text-[var(--c-accent-text)] hover:text-white border border-[var(--c-accent-border)] px-2.5 py-1 text-[11px] font-semibold transition-colors"
                   >
                     <Play className="w-3 h-3 fill-current" />
                     Focus
@@ -433,7 +432,7 @@ export function StandupCard({
                   type="button"
                   onClick={() => setTodayPlan((prev) => prev.filter((p) => p.id !== item.id))}
                   aria-label="Remove task"
-                  className="p-1 rounded-lg text-[#9CB0A1] hover:text-red-600 hover:bg-red-50 transition-colors"
+                  className="p-1 rounded-lg text-[var(--c-ink-soft)] hover:text-[var(--c-danger-text)] hover:bg-[var(--c-danger-soft)] transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -454,13 +453,13 @@ export function StandupCard({
               }
             }}
             placeholder="Add a planned task and press Enter…"
-            className="flex-1 rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2 text-sm text-[#14261C] placeholder:text-[#8A9D90] focus:outline-none focus:border-[#16A34A] transition-colors"
+            className="flex-1 rounded-xl cadence-input px-3.5 py-2 text-sm"
           />
           <select
             value={newTaskPoms}
             onChange={(e) => setNewTaskPoms(Number(e.target.value))}
             aria-label="Estimated pomodoros"
-            className="rounded-xl border border-[#DCE5DA] bg-white px-2 py-2 text-xs text-[#53685A] focus:outline-none focus:border-[#16A34A]"
+            className="rounded-xl cadence-select px-2 py-2 text-xs"
           >
             {[1, 2, 3, 4, 6].map((n) => (
               <option key={n} value={n}>
@@ -471,7 +470,7 @@ export function StandupCard({
           <button
             type="button"
             onClick={addTask}
-            className="p-2 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white transition-colors"
+            className="p-2 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white transition-colors"
             aria-label="Add task"
           >
             <Plus className="w-4 h-4" />
@@ -481,7 +480,7 @@ export function StandupCard({
 
       {/* Section 3: Blockers */}
       <div className="space-y-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#7B8E80]">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--c-ink-soft)]">
           3. Blockers (optional)
         </span>
         {draftBlockers.length > 0 && (
@@ -489,20 +488,20 @@ export function StandupCard({
             {draftBlockers.map((b, idx) => (
               <div
                 key={b.id ?? `new-${idx}`}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#E4EBE2] bg-[#FAFAF6] px-3 py-2 text-xs"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface-soft)] px-3 py-2 text-xs"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${SEVERITY_BADGE[b.severity]}`}>
                     {b.severity}
                   </span>
-                  <span className="truncate font-medium text-[#14261C]">{b.title}</span>
+                  <span className="truncate font-medium text-[var(--c-ink)]">{b.title}</span>
                 </div>
                 {!b.id && (
                   <button
                     type="button"
                     onClick={() => setDraftBlockers((prev) => prev.filter((_, i) => i !== idx))}
                     aria-label="Remove blocker"
-                    className="p-1 rounded-lg text-[#9CB0A1] hover:text-red-600 transition-colors"
+                    className="p-1 rounded-lg text-[var(--c-ink-soft)] hover:text-[var(--c-danger-text)] transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -523,13 +522,13 @@ export function StandupCard({
               }
             }}
             placeholder="Flag a blocker (e.g., Waiting on staging DB)…"
-            className="flex-1 min-w-[180px] rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2 text-xs text-[#14261C] placeholder:text-[#8A9D90] focus:outline-none focus:border-[#16A34A]"
+            className="flex-1 min-w-[180px] rounded-xl cadence-input px-3.5 py-2 text-xs"
           />
           <select
             value={newBlockerSeverity}
             onChange={(e) => setNewBlockerSeverity(e.target.value as BlockerSeverity)}
             aria-label="Blocker severity"
-            className="rounded-xl border border-[#DCE5DA] bg-white px-2.5 py-2 text-xs text-[#53685A]"
+            className="rounded-xl cadence-select px-2.5 py-2 text-xs"
           >
             <option value="LOW">Low</option>
             <option value="MEDIUM">Medium</option>
@@ -540,7 +539,7 @@ export function StandupCard({
               value={newBlockerAssignee}
               onChange={(e) => setNewBlockerAssignee(e.target.value)}
               aria-label="Assign teammate"
-              className="rounded-xl border border-[#DCE5DA] bg-white px-2.5 py-2 text-xs text-[#53685A]"
+              className="rounded-xl cadence-select px-2.5 py-2 text-xs"
             >
               <option value="">Assign…</option>
               {members.map((m) => (
@@ -553,7 +552,7 @@ export function StandupCard({
           <button
             type="button"
             onClick={addBlocker}
-            className="px-3 py-2 rounded-xl border border-[#E4EBE2] bg-white hover:bg-[#FEFCE8] text-xs font-medium text-[#14261C] transition-colors"
+            className="px-3 py-2 rounded-xl border border-[var(--c-border)] bg-[var(--c-surface-elevated)] hover:bg-[var(--c-sun-soft)] text-xs font-medium text-[var(--c-ink)] transition-colors"
           >
             Add
           </button>
@@ -561,9 +560,9 @@ export function StandupCard({
       </div>
 
       {/* Footer: Mood selector + Save/Submit */}
-      <div className="pt-3 border-t border-[#EDF2EC] flex flex-wrap items-center justify-between gap-4">
+      <div className="pt-3 border-t border-[var(--c-border)] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-1.5">
-          <span className="text-xs text-[#7B8E80] mr-1">Energy:</span>
+          <span className="text-xs text-[var(--c-ink-soft)] mr-1">Energy:</span>
           {MOODS.map((m) => {
             const active = moodScore === m.score;
             return (
@@ -574,8 +573,8 @@ export function StandupCard({
                 onClick={() => setMoodScore(active ? null : m.score)}
                 className={`w-7 h-7 rounded-lg text-xs font-semibold transition-all border ${
                   active
-                    ? 'bg-[#FACC15] border-[#EAB308] text-[#14261C] scale-105 shadow-xs'
-                    : `bg-[#FAFAF6] border-[#E4EBE2] text-[#53685A] ${m.tone}`
+                    ? 'bg-[#FACC15] border-[#EAB308] text-[#112218] scale-105 shadow-xs'
+                    : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-muted)] hover:border-[var(--c-sun-border)]'
                 }`}
               >
                 {m.score}
@@ -589,7 +588,7 @@ export function StandupCard({
             type="button"
             disabled={saveMutation.isPending}
             onClick={() => saveMutation.mutate('DRAFT')}
-            className="rounded-xl border border-[#DCE5DA] bg-white hover:bg-[#F3F7F2] px-4 py-2 text-xs font-semibold text-[#14261C] transition-colors disabled:opacity-60"
+            className="rounded-xl border border-[var(--c-border)] bg-[var(--c-surface-elevated)] hover:bg-[var(--c-surface-soft)] px-4 py-2 text-xs font-semibold text-[var(--c-ink)] transition-colors disabled:opacity-60"
           >
             Save draft
           </button>
@@ -598,7 +597,7 @@ export function StandupCard({
             type="button"
             disabled={saveMutation.isPending}
             onClick={() => saveMutation.mutate('SUBMITTED')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] hover:bg-[#166534] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#15803D]/18 transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#16A34A]/25 transition-colors disabled:opacity-60"
           >
             <Send className="w-3.5 h-3.5" />
             {saveMutation.isPending

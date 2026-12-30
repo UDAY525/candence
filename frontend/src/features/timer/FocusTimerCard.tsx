@@ -40,6 +40,7 @@ export function FocusTimerCard({
   defaultBreakSec,
 }: FocusTimerCardProps) {
   const timer = useAuthoritativeTimer();
+  const theme = useUiStore((s) => s.theme);
   const pendingTimerDraft = useUiStore((s) => s.pendingTimerDraft);
   const setPendingTimerDraft = useUiStore((s) => s.setPendingTimerDraft);
   const soundEnabled = useUiStore((s) => s.soundEnabled);
@@ -53,7 +54,6 @@ export function FocusTimerCard({
   const [label, setLabel] = useState('');
   const [selectedPlanItemId, setSelectedPlanItemId] = useState<string>('');
 
-  // Load task clicked from Standup "▶ Focus" button
   useEffect(() => {
     if (!pendingTimerDraft) return;
     setSelectedMode('FOCUS');
@@ -69,17 +69,23 @@ export function FocusTimerCard({
   const isRunning = activeSession?.status === 'RUNNING';
   const isPaused = activeSession?.status === 'PAUSED';
   const isBreak = (activeSession?.mode ?? selectedMode) !== 'FOCUS';
+  const isDark = theme === 'dark';
 
   const displaySeconds = activeSession ? Math.ceil(timer.remainingSeconds) : selectedDurationSec;
   const ringProgress = activeSession ? timer.progress : 0;
 
-  // SVG Ring Geometry
   const radius = 112;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - ringProgress);
 
-  const ringColor = isBreak ? '#EAB308' : '#16A34A';
-  const ringTrack = isBreak ? '#FEF9C3' : '#DCFCE7';
+  const ringColor = isBreak ? '#FACC15' : '#22C55E';
+  const ringTrack = isBreak
+    ? isDark
+      ? 'rgba(250, 204, 21, 0.16)'
+      : '#FEF9C3'
+    : isDark
+      ? 'rgba(34, 197, 94, 0.15)'
+      : '#DCFCE7';
 
   const statusBadge = useMemo(() => {
     if (isRunning) return isBreak ? 'On break' : 'In focus';
@@ -134,8 +140,8 @@ export function FocusTimerCard({
             className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl"
             style={{
               background: isBreak
-                ? 'radial-gradient(circle, rgba(253,224,71,0.34) 0%, rgba(253,224,71,0) 70%)'
-                : 'radial-gradient(circle, rgba(74,222,128,0.22) 0%, rgba(74,222,128,0) 70%)',
+                ? 'radial-gradient(circle, rgba(250,204,21,0.28) 0%, rgba(250,204,21,0) 70%)'
+                : 'radial-gradient(circle, rgba(34,197,94,0.24) 0%, rgba(34,197,94,0) 70%)',
             }}
           />
         )}
@@ -143,32 +149,30 @@ export function FocusTimerCard({
 
       {/* Top header */}
       <div className="relative flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+            isRunning
+              ? isBreak
+                ? 'bg-[var(--c-sun-soft)] border-[var(--c-sun-border)] text-[var(--c-sun-text)]'
+                : 'bg-[var(--c-accent-soft)] border-[var(--c-accent-border)] text-[var(--c-accent-text)]'
+              : isPaused
+                ? 'bg-[var(--c-sun-soft)] border-[var(--c-sun-border)] text-[var(--c-sun-text)]'
+                : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-muted)]'
+          }`}
+        >
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-colors ${
+            className={`w-1.5 h-1.5 rounded-full ${
               isRunning
                 ? isBreak
-                  ? 'bg-[#FEF9C3] border-[#FDE047] text-[#14261C]'
-                  : 'bg-[#DCFCE7] border-[#86EFAC] text-[#14532D]'
+                  ? 'bg-[#FACC15] animate-pulse'
+                  : 'bg-[#22C55E] animate-pulse'
                 : isPaused
-                  ? 'bg-[#FEFCE8] border-[#FDE047]/70 text-[#854D0E]'
-                  : 'bg-[#F3F7F2] border-[#E4EBE2] text-[#53685A]'
+                  ? 'bg-[#FACC15]'
+                  : 'bg-[var(--c-ink-soft)]'
             }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isRunning
-                  ? isBreak
-                    ? 'bg-[#EAB308] animate-pulse'
-                    : 'bg-[#16A34A] animate-pulse'
-                  : isPaused
-                    ? 'bg-[#EAB308]'
-                    : 'bg-[#9CB0A1]'
-              }`}
-            />
-            {statusBadge}
-          </span>
-        </div>
+          />
+          {statusBadge}
+        </span>
 
         <div className="flex items-center gap-1">
           <button
@@ -182,8 +186,8 @@ export function FocusTimerCard({
             aria-label={soundEnabled ? 'Mute completion chime' : 'Enable completion chime'}
             className={`p-2 rounded-xl transition-colors ${
               soundEnabled
-                ? 'text-[#15803D] bg-[#F0FDF4] hover:bg-[#DCFCE7]'
-                : 'text-[#7B8E80] hover:bg-[#F3F7F2]'
+                ? 'text-[var(--c-accent-text)] bg-[var(--c-accent-soft)] hover:brightness-110'
+                : 'text-[var(--c-ink-soft)] hover:bg-[var(--c-surface-soft)]'
             }`}
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -194,7 +198,7 @@ export function FocusTimerCard({
             onClick={() => setShowCustom((v) => !v)}
             title="Custom duration (5–120m)"
             aria-label="Custom duration"
-            className="p-2 rounded-xl text-[#53685A] hover:text-[#14261C] hover:bg-[#F3F7F2] transition-colors disabled:opacity-40"
+            className="p-2 rounded-xl text-[var(--c-ink-muted)] hover:text-[var(--c-ink)] hover:bg-[var(--c-surface-soft)] transition-colors disabled:opacity-40"
           >
             <SlidersHorizontal className="w-4 h-4" />
           </button>
@@ -218,16 +222,18 @@ export function FocusTimerCard({
                 setSelectedDurationSec(preset.seconds);
                 setShowCustom(false);
               }}
-              className={`relative px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all disabled:opacity-50 ${
+              className={`relative px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all disabled:opacity-45 ${
                 isSelected
                   ? preset.mode === 'FOCUS'
-                    ? 'bg-[#15803D] text-white shadow-sm'
-                    : 'bg-[#FACC15] text-[#14261C] shadow-sm'
-                  : 'bg-[#F3F7F2] text-[#53685A] hover:text-[#14261C] hover:bg-[#E7EFE5]'
+                    ? 'bg-[var(--c-accent)] text-white shadow-sm shadow-[#16A34A]/30'
+                    : 'bg-[#FACC15] text-[#112218] shadow-sm shadow-[#FACC15]/25'
+                  : 'bg-[var(--c-surface-soft)] text-[var(--c-ink-muted)] hover:text-[var(--c-ink)] hover:bg-[var(--c-surface-muted)]'
               }`}
             >
               {preset.label}{' '}
-              <span className={isSelected ? 'opacity-80' : 'text-[#7B8E80]'}>{preset.shortLabel}</span>
+              <span className={isSelected ? 'opacity-85' : 'text-[var(--c-ink-soft)]'}>
+                {preset.shortLabel}
+              </span>
             </button>
           );
         })}
@@ -242,7 +248,7 @@ export function FocusTimerCard({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="mt-3 mx-auto max-w-xs flex items-center gap-2 rounded-2xl bg-[#FEFCE8] border border-[#FEF08A] p-2">
+            <div className="mt-3 mx-auto max-w-xs flex items-center gap-2 rounded-2xl bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] p-2">
               <input
                 type="number"
                 min={5}
@@ -250,13 +256,13 @@ export function FocusTimerCard({
                 value={customMinutes}
                 onChange={(e) => setCustomMinutes(e.target.value)}
                 aria-label="Custom minutes"
-                className="w-20 rounded-xl bg-white border border-[#E4EBE2] px-3 py-1.5 text-sm font-mono tabular-nums text-[#14261C] focus:outline-none focus:border-[#16A34A]"
+                className="w-20 rounded-xl cadence-input px-3 py-1.5 text-sm font-mono tabular-nums"
               />
-              <span className="text-xs text-[#53685A] flex-1">minutes (5–120)</span>
+              <span className="text-xs text-[var(--c-ink-muted)] flex-1">minutes (5–120)</span>
               <button
                 type="button"
                 onClick={applyCustomMinutes}
-                className="px-3 py-1.5 rounded-xl bg-[#15803D] text-white text-xs font-medium hover:bg-[#166534] transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-[var(--c-accent)] text-white text-xs font-semibold hover:bg-[var(--c-accent-hover)] transition-colors"
               >
                 Set
               </button>
@@ -289,6 +295,13 @@ export function FocusTimerCard({
               initial={false}
               animate={{ strokeDashoffset }}
               transition={{ duration: 0.45, ease: 'easeOut' }}
+              style={{
+                filter: isRunning
+                  ? isBreak
+                    ? 'drop-shadow(0 0 8px rgba(250, 204, 21, 0.45))'
+                    : 'drop-shadow(0 0 8px rgba(34, 197, 94, 0.45))'
+                  : 'none',
+              }}
             />
           </svg>
 
@@ -298,17 +311,17 @@ export function FocusTimerCard({
               initial={{ scale: 0.96, opacity: 0.8 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              className="font-mono text-5xl sm:text-[3.35rem] font-semibold tracking-tight tabular-nums text-[#14261C]"
+              className="font-mono text-5xl sm:text-[3.4rem] font-semibold tracking-tight tabular-nums text-[var(--c-ink)]"
             >
               {formatCountdown(displaySeconds)}
             </motion.div>
-            <p className="mt-2 text-xs font-medium text-[#53685A] truncate max-w-[175px]">
+            <p className="mt-2 text-xs font-medium text-[var(--c-ink-muted)] truncate max-w-[175px]">
               {activeSession
                 ? activeSession.label
                 : label.trim() || (selectedMode === 'FOCUS' ? 'What are you building?' : 'Step away & recharge')}
             </p>
             {activeSession && (
-              <p className="mt-1 text-[11px] text-[#7B8E80] tabular-nums">
+              <p className="mt-1 text-[11px] text-[var(--c-ink-soft)] tabular-nums">
                 {Math.round(ringProgress * 100)}% complete
               </p>
             )}
@@ -325,7 +338,7 @@ export function FocusTimerCard({
             onChange={(e) => setLabel(e.target.value)}
             maxLength={160}
             placeholder="Label this focus block (e.g., Ship standup API)"
-            className="w-full rounded-2xl border border-[#DCE5DA] bg-[#FAFAF6] px-4 py-2.5 text-sm text-[#14261C] placeholder:text-[#8A9D90] focus:outline-none focus:border-[#16A34A] focus:ring-4 focus:ring-[#DCFCE7] transition-all"
+            className="w-full rounded-2xl cadence-input px-4 py-2.5 text-sm"
           />
           {todayPlan.length > 0 && selectedMode === 'FOCUS' && (
             <select
@@ -337,7 +350,7 @@ export function FocusTimerCard({
                 if (found) setLabel(found.title);
               }}
               aria-label="Link to Today's Plan item"
-              className="w-full rounded-2xl border border-[#E4EBE2] bg-white px-4 py-2 text-xs text-[#53685A] focus:outline-none focus:border-[#16A34A] transition-colors"
+              className="w-full rounded-2xl cadence-select px-4 py-2 text-xs"
             >
               <option value="">Attach to a task from Today&apos;s Plan (optional)</option>
               {todayPlan
@@ -351,8 +364,8 @@ export function FocusTimerCard({
           )}
         </div>
       ) : (
-        <div className="mb-6 flex items-center justify-center gap-2 text-xs text-[#53685A]">
-          <Sparkles className="w-3.5 h-3.5 text-[#EAB308]" />
+        <div className="mb-6 flex items-center justify-center gap-2 text-xs text-[var(--c-ink-muted)]">
+          <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
           <span>Synced live across all open tabs and teammates</span>
         </div>
       )}
@@ -369,8 +382,8 @@ export function FocusTimerCard({
               onClick={handleStart}
               className={`flex-1 max-w-[230px] inline-flex items-center justify-center gap-2 rounded-2xl py-3.5 px-6 text-sm font-semibold shadow-lg transition-colors disabled:opacity-60 ${
                 selectedMode === 'FOCUS'
-                  ? 'bg-[#15803D] hover:bg-[#166534] text-white shadow-[#15803D]/22'
-                  : 'bg-[#FACC15] hover:bg-[#EAB308] text-[#14261C] shadow-[#EAB308]/25'
+                  ? 'bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white shadow-[#16A34A]/25'
+                  : 'bg-[#FACC15] hover:bg-[#EAB308] text-[#112218] shadow-[#FACC15]/25'
               }`}
             >
               <Play className="w-4 h-4 fill-current" />
@@ -386,7 +399,7 @@ export function FocusTimerCard({
               }}
               title={`Reset to default (${Math.round((defaultFocusSec || 1500) / 60)}m focus / ${Math.round((defaultBreakSec || 300) / 60)}m break)`}
               aria-label="Reset timer preset"
-              className="p-3.5 rounded-2xl border border-[#E4EBE2] bg-white hover:bg-[#F3F7F2] text-[#53685A] transition-colors"
+              className="p-3.5 rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] hover:bg-[var(--c-surface-soft)] text-[var(--c-ink-muted)] transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -400,7 +413,7 @@ export function FocusTimerCard({
               type="button"
               disabled={timer.isMutating}
               onClick={() => timer.pause(activeSession.id)}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FEF9C3] hover:bg-[#FEF08A] border border-[#FDE047] text-[#14261C] font-semibold text-sm py-3 px-6 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] text-[var(--c-sun-text)] font-semibold text-sm py-3 px-6 transition-all"
             >
               <Pause className="w-4 h-4" />
               Pause
@@ -410,7 +423,7 @@ export function FocusTimerCard({
               type="button"
               disabled={timer.isMutating}
               onClick={() => timer.complete(activeSession.id)}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm py-3 px-5 shadow-md shadow-[#15803D]/20 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm py-3 px-5 shadow-md shadow-[#16A34A]/25 transition-colors"
             >
               <Check className="w-4 h-4" />
               Finish
@@ -421,7 +434,7 @@ export function FocusTimerCard({
               onClick={() => timer.cancel(activeSession.id)}
               aria-label="Cancel timer"
               title="Cancel session (won't count toward stats)"
-              className="p-3 rounded-2xl border border-[#E4EBE2] hover:border-red-200 hover:bg-red-50 text-[#53685A] hover:text-red-600 transition-colors"
+              className="p-3 rounded-2xl border border-[var(--c-border)] hover:border-[var(--c-danger-border)] hover:bg-[var(--c-danger-soft)] text-[var(--c-ink-muted)] hover:text-[var(--c-danger-text)] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -435,7 +448,7 @@ export function FocusTimerCard({
               type="button"
               disabled={timer.isMutating}
               onClick={() => timer.resume(activeSession.id)}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm py-3 px-6 shadow-md shadow-[#15803D]/20 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm py-3 px-6 shadow-md shadow-[#16A34A]/25 transition-colors"
             >
               <Play className="w-4 h-4 fill-current" />
               Resume
@@ -445,7 +458,7 @@ export function FocusTimerCard({
               type="button"
               disabled={timer.isMutating}
               onClick={() => timer.complete(activeSession.id)}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#BBF7D0] text-[#15803D] font-semibold text-sm py-3 px-5 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-accent-soft)] hover:brightness-110 border border-[var(--c-accent-border)] text-[var(--c-accent-text)] font-semibold text-sm py-3 px-5 transition-all"
             >
               <Check className="w-4 h-4" />
               Complete
@@ -456,7 +469,7 @@ export function FocusTimerCard({
               onClick={() => timer.cancel(activeSession.id)}
               aria-label="Cancel timer"
               title="Cancel session"
-              className="p-3 rounded-2xl border border-[#E4EBE2] hover:border-red-200 hover:bg-red-50 text-[#53685A] hover:text-red-600 transition-colors"
+              className="p-3 rounded-2xl border border-[var(--c-border)] hover:border-[var(--c-danger-border)] hover:bg-[var(--c-danger-soft)] text-[var(--c-ink-muted)] hover:text-[var(--c-danger-text)] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>

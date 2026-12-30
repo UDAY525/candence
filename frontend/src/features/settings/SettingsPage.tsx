@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Bell, Save, Volume2 } from 'lucide-react';
+import { Bell, Moon, Save, Sun, Volume2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiRequest } from '../../api/client';
 import { UserProfileSchema } from '../../schemas/api';
@@ -19,6 +19,8 @@ export function SettingsPage() {
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
 
+  const theme = useUiStore((s) => s.theme);
+  const setTheme = useUiStore((s) => s.setTheme);
   const soundEnabled = useUiStore((s) => s.soundEnabled);
   const soundVolume = useUiStore((s) => s.soundVolume);
   const browserAlertsEnabled = useUiStore((s) => s.browserAlertsEnabled);
@@ -59,7 +61,7 @@ export function SettingsPage() {
   const toggleWorkDay = (bit: number) => {
     setWorkDays((prev) => {
       const next = (prev & bit) !== 0 ? prev & ~bit : prev | bit;
-      return next === 0 ? prev : next; // keep at least 1 workday
+      return next === 0 ? prev : next;
     });
   };
 
@@ -85,21 +87,63 @@ export function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#14261C]">Preferences</h1>
-        <p className="text-sm text-[#53685A] mt-0.5">
-          Tune your workday schedule, default focus rhythm, and calm audio chimes.
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--c-ink)]">Preferences</h1>
+        <p className="text-sm text-[var(--c-ink-muted)] mt-0.5">
+          Customize your theme, workday schedule, default focus rhythm, and calm audio chimes.
         </p>
       </div>
+
+      {/* Appearance card */}
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="cadence-card p-6 sm:p-7 space-y-4"
+      >
+        <div className="text-base font-bold text-[var(--c-ink)]">Appearance</div>
+        <div className="grid grid-cols-2 gap-3 max-w-sm">
+          {[
+            { id: 'dark' as const, label: 'Dark mode', sub: 'Default forest', icon: Moon },
+            { id: 'light' as const, label: 'Light mode', sub: 'Sunlit cream', icon: Sun },
+          ].map(({ id, label, sub, icon: Icon }) => {
+            const active = theme === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTheme(id)}
+                className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                  active
+                    ? 'bg-[var(--c-accent-soft)] border-[var(--c-accent-border)] text-[var(--c-ink)]'
+                    : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-muted)] hover:border-[var(--c-border-strong)]'
+                }`}
+              >
+                <div
+                  className={`p-2 rounded-xl ${
+                    active ? 'bg-[var(--c-accent)] text-white' : 'bg-[var(--c-surface)] text-[var(--c-ink-muted)]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-semibold">{label}</div>
+                  <div className="text-[11px] text-[var(--c-ink-soft)]">{sub}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </motion.section>
 
       <motion.form
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.04 }}
         onSubmit={handleSubmit}
         className="cadence-card p-6 sm:p-8 space-y-6"
       >
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="pref-name" className="block text-xs font-medium text-[#53685A] mb-1.5">
+            <label htmlFor="pref-name" className="block text-xs font-medium text-[var(--c-ink-muted)] mb-1.5">
               Display name
             </label>
             <input
@@ -107,11 +151,11 @@ export function SettingsPage() {
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2.5 text-sm text-[#14261C] focus:outline-none focus:border-[#16A34A] focus:ring-4 focus:ring-[#DCFCE7]"
+              className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label htmlFor="pref-tz" className="block text-xs font-medium text-[#53685A] mb-1.5">
+            <label htmlFor="pref-tz" className="block text-xs font-medium text-[var(--c-ink-muted)] mb-1.5">
               IANA Timezone
             </label>
             <input
@@ -120,13 +164,13 @@ export function SettingsPage() {
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
               placeholder="Asia/Kolkata"
-              className="w-full rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2.5 text-sm font-mono text-[#14261C] focus:outline-none focus:border-[#16A34A] focus:ring-4 focus:ring-[#DCFCE7]"
+              className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm font-mono"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <span className="block text-xs font-medium text-[#53685A]">
+          <span className="block text-xs font-medium text-[var(--c-ink-muted)]">
             Scheduled workdays (off-days never break streaks)
           </span>
           <div className="flex flex-wrap gap-2">
@@ -140,8 +184,8 @@ export function SettingsPage() {
                   onClick={() => toggleWorkDay(d.bit)}
                   className={`w-10 h-10 rounded-xl border text-xs font-semibold transition-all ${
                     active
-                      ? 'bg-[#15803D] border-[#15803D] text-white shadow-xs'
-                      : 'bg-[#FAFAF6] border-[#DCE5DA] text-[#7B8E80] hover:border-[#86EFAC]'
+                      ? 'bg-[var(--c-accent)] border-[var(--c-accent)] text-white shadow-xs'
+                      : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-soft)] hover:border-[var(--c-accent-border)]'
                   }`}
                 >
                   {d.short}
@@ -153,7 +197,7 @@ export function SettingsPage() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="pref-focus" className="block text-xs font-medium text-[#53685A] mb-1.5">
+            <label htmlFor="pref-focus" className="block text-xs font-medium text-[var(--c-ink-muted)] mb-1.5">
               Default focus length (min)
             </label>
             <input
@@ -163,11 +207,11 @@ export function SettingsPage() {
               max={120}
               value={defaultFocusMin}
               onChange={(e) => setDefaultFocusMin(Number(e.target.value))}
-              className="w-full rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2.5 text-sm font-mono tabular-nums text-[#14261C] focus:outline-none focus:border-[#16A34A]"
+              className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm font-mono tabular-nums"
             />
           </div>
           <div>
-            <label htmlFor="pref-break" className="block text-xs font-medium text-[#53685A] mb-1.5">
+            <label htmlFor="pref-break" className="block text-xs font-medium text-[var(--c-ink-muted)] mb-1.5">
               Default break length (min)
             </label>
             <input
@@ -177,16 +221,16 @@ export function SettingsPage() {
               max={60}
               value={defaultBreakMin}
               onChange={(e) => setDefaultBreakMin(Number(e.target.value))}
-              className="w-full rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2.5 text-sm font-mono tabular-nums text-[#14261C] focus:outline-none focus:border-[#16A34A]"
+              className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm font-mono tabular-nums"
             />
           </div>
         </div>
 
-        <div className="flex justify-end pt-2 border-t border-[#EDF2EC]">
+        <div className="flex justify-end pt-2 border-t border-[var(--c-border)]">
           <button
             type="submit"
             disabled={saveMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] hover:bg-[#166534] px-5 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] px-5 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-60"
           >
             <Save className="w-4 h-4" />
             {saveMutation.isPending ? 'Saving…' : 'Save preferences'}
@@ -198,24 +242,24 @@ export function SettingsPage() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
+        transition={{ delay: 0.08 }}
         className="cadence-card p-6 sm:p-8 space-y-5"
       >
-        <div className="flex items-center gap-2 text-base font-semibold text-[#14261C]">
-          <Volume2 className="w-4 h-4 text-[#15803D]" />
+        <div className="flex items-center gap-2 text-base font-bold text-[var(--c-ink)]">
+          <Volume2 className="w-4 h-4 text-[#22C55E]" />
           Sound &amp; gentle alerts
         </div>
 
         <div className="flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-medium text-[#14261C]">Completion chimes</div>
-            <div className="text-xs text-[#7B8E80]">Warm synthesized marimba chime when a focus block ends.</div>
+            <div className="text-sm font-medium text-[var(--c-ink)]">Completion chimes</div>
+            <div className="text-xs text-[var(--c-ink-soft)]">Warm synthesized marimba chime when a focus block ends.</div>
           </div>
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
             className={`w-12 h-7 rounded-full p-1 transition-colors ${
-              soundEnabled ? 'bg-[#16A34A]' : 'bg-[#DCE5DA]'
+              soundEnabled ? 'bg-[#22C55E]' : 'bg-[var(--c-border-strong)]'
             }`}
             aria-label="Toggle chimes"
           >
@@ -228,7 +272,7 @@ export function SettingsPage() {
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex justify-between text-xs text-[#53685A]">
+          <div className="flex justify-between text-xs text-[var(--c-ink-muted)]">
             <span>Chime volume</span>
             <span className="font-mono tabular-nums">{Math.round(soundVolume * 100)}%</span>
           </div>
@@ -239,46 +283,46 @@ export function SettingsPage() {
             step={0.01}
             value={soundVolume}
             onChange={(e) => setSoundVolume(Number(e.target.value))}
-            className="w-full accent-[#15803D]"
+            className="w-full accent-[#22C55E]"
           />
           <div className="flex flex-wrap gap-2 pt-2">
             <button
               type="button"
               onClick={() => playStartChime(soundVolume)}
-              className="rounded-xl bg-[#F3F7F2] hover:bg-[#DCFCE7] px-3 py-1.5 text-xs font-medium text-[#14261C] transition-colors"
+              className="rounded-xl bg-[var(--c-surface-soft)] hover:bg-[var(--c-accent-soft)] border border-[var(--c-border)] px-3 py-1.5 text-xs font-medium text-[var(--c-ink)] transition-colors"
             >
               Preview start
             </button>
             <button
               type="button"
               onClick={() => playFocusCompleteChime(soundVolume)}
-              className="rounded-xl bg-[#DCFCE7] hover:bg-[#BBF7D0] px-3 py-1.5 text-xs font-medium text-[#14532D] transition-colors"
+              className="rounded-xl bg-[var(--c-accent-soft)] hover:brightness-110 border border-[var(--c-accent-border)] px-3 py-1.5 text-xs font-semibold text-[var(--c-accent-text)] transition-all"
             >
               Preview complete
             </button>
             <button
               type="button"
               onClick={() => playStandupSuccessChime(soundVolume)}
-              className="rounded-xl bg-[#FEF9C3] hover:bg-[#FEF08A] px-3 py-1.5 text-xs font-medium text-[#14261C] transition-colors"
+              className="rounded-xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3 py-1.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
             >
               Preview standup
             </button>
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#EDF2EC] flex items-center justify-between gap-4">
+        <div className="pt-4 border-t border-[var(--c-border)] flex items-center justify-between gap-4">
           <div className="flex items-start gap-2.5">
-            <Bell className="w-4 h-4 text-[#CA8A04] mt-0.5" />
+            <Bell className="w-4 h-4 text-[#FACC15] mt-0.5" />
             <div>
-              <div className="text-sm font-medium text-[#14261C]">Browser notifications</div>
-              <div className="text-xs text-[#7B8E80]">Show a calm desktop banner when a timer completes in the background.</div>
+              <div className="text-sm font-medium text-[var(--c-ink)]">Browser notifications</div>
+              <div className="text-xs text-[var(--c-ink-soft)]">Show a calm desktop banner when a timer completes in the background.</div>
             </div>
           </div>
           <button
             type="button"
             onClick={handleBrowserAlertsToggle}
             className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${
-              browserAlertsEnabled ? 'bg-[#FACC15]' : 'bg-[#DCE5DA]'
+              browserAlertsEnabled ? 'bg-[#FACC15]' : 'bg-[var(--c-border-strong)]'
             }`}
             aria-label="Toggle browser notifications"
           >

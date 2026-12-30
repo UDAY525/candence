@@ -12,6 +12,7 @@ import {
 import { useAuthStore } from '../../stores/authStore';
 import { detectTimezone } from '../../lib/format';
 import { CadenceLogo } from '../../components/CadenceLogo';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 type Mode = 'login' | 'register';
 
@@ -112,13 +113,16 @@ export function AuthPage() {
         <Link to="/" className="hover:opacity-90 transition-opacity">
           <CadenceLogo size={34} />
         </Link>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] hover:bg-[#FEF08A] border border-[#FDE047]/70 px-3 py-1 text-xs font-medium text-[#14261C] transition-colors"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-          Explore features
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3.5 py-1.5 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
+            Explore features
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-6 pb-12 flex items-center">
@@ -130,25 +134,26 @@ export function AuthPage() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 space-y-6"
           >
-            <h1 className="text-4xl sm:text-5xl leading-[1.08] tracking-tight text-[#14261C] font-semibold">
+            <h1 className="text-4xl sm:text-5xl leading-[1.06] tracking-tight text-[var(--c-ink)] font-bold">
               Deep work that{' '}
               <span
-                className="font-normal italic text-[#15803D]"
+                className="font-normal italic text-[#22C55E]"
                 style={{ fontFamily: 'var(--font-display)', fontSize: '1.14em' }}
               >
                 writes
               </span>{' '}
               your standup.
             </h1>
-            <p className="text-base text-[#53685A] max-w-lg leading-relaxed">
+            <p className="text-base text-[var(--c-ink-muted)] max-w-lg leading-relaxed">
               Pair a server-synced focus timer with zero-friction daily check-ins. Finish your sessions, auto-fill your standup in one click, and keep teammates gently in sync.
             </p>
 
-            <div className="relative overflow-hidden rounded-[2rem] border border-[#E4EBE2] bg-white p-3 shadow-xl shadow-[#14532D]/8 max-w-xl">
+            <div className="cadence-art-frame rounded-[2rem] p-3 max-w-xl">
               <img
                 src="/images/cadence-hero.jpg"
                 alt="Calm sunlit workspace with hourglass, notebook, and botanical leaves"
-                className="w-full aspect-[4/3] object-cover rounded-[1.4rem]"
+                loading="eager"
+                className="w-full aspect-[4/3] object-cover rounded-[1.4rem] block"
               />
             </div>
 
@@ -160,14 +165,14 @@ export function AuthPage() {
               ].map(({ icon: Icon, label, desc }) => (
                 <div
                   key={label}
-                  className="rounded-2xl bg-white/85 border border-[#E4EBE2] px-3.5 py-3 flex items-start gap-2.5"
+                  className="rounded-2xl bg-[var(--c-surface)] border border-[var(--c-border)] px-3.5 py-3 flex items-start gap-2.5"
                 >
-                  <div className="mt-0.5 rounded-lg bg-[#DCFCE7] p-1.5 text-[#15803D]">
+                  <div className="mt-0.5 rounded-lg bg-[var(--c-accent-soft)] p-1.5 text-[#22C55E]">
                     <Icon className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <div className="text-xs font-semibold text-[#14261C]">{label}</div>
-                    <div className="text-[11px] text-[#7B8E80]">{desc}</div>
+                    <div className="text-xs font-semibold text-[var(--c-ink)]">{label}</div>
+                    <div className="text-[11px] text-[var(--c-ink-soft)]">{desc}</div>
                   </div>
                 </div>
               ))}
@@ -182,8 +187,7 @@ export function AuthPage() {
             className="lg:col-span-6 flex justify-center lg:justify-end"
           >
             <div className="w-full max-w-md cadence-card p-7 sm:p-9">
-              {/* Segmented mode switcher */}
-              <div className="relative grid grid-cols-2 rounded-2xl bg-[#F3F7F2] p-1 mb-7">
+              <div className="relative grid grid-cols-2 rounded-2xl bg-[var(--c-surface-soft)] border border-[var(--c-border)] p-1 mb-7">
                 {(['login', 'register'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -193,14 +197,14 @@ export function AuthPage() {
                       setFieldErrors({});
                     }}
                     className={`relative z-10 py-2 text-sm font-medium rounded-xl transition-colors ${
-                      mode === tab ? 'text-[#14261C]' : 'text-[#53685A] hover:text-[#14261C]'
+                      mode === tab ? 'text-[var(--c-ink)]' : 'text-[var(--c-ink-muted)] hover:text-[var(--c-ink)]'
                     }`}
                   >
                     {mode === tab && (
                       <motion.span
                         layoutId="auth-tab-pill"
                         transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                        className="absolute inset-0 -z-10 rounded-xl bg-white shadow-sm border border-[#E4EBE2]"
+                        className="absolute inset-0 -z-10 rounded-xl bg-[var(--c-surface)] shadow-xs border border-[var(--c-border-strong)]"
                       />
                     )}
                     {tab === 'login' ? 'Sign in' : 'Create account'}
@@ -216,10 +220,10 @@ export function AuthPage() {
                   exit={{ opacity: 0, x: mode === 'login' ? 8 : -8 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <h2 className="text-xl font-semibold text-[#14261C]">
+                  <h2 className="text-xl font-bold text-[var(--c-ink)]">
                     {mode === 'login' ? 'Welcome back' : 'Start your personal workspace'}
                   </h2>
-                  <p className="mt-1 text-sm text-[#53685A] mb-6">
+                  <p className="mt-1 text-sm text-[var(--c-ink-muted)] mb-6">
                     {mode === 'login'
                       ? 'Pick up your focus rhythm where you left off.'
                       : 'Solo from day one. Invite a team anytime.'}
@@ -237,7 +241,7 @@ export function AuthPage() {
                       transition={{ duration: 0.22 }}
                       className="overflow-hidden"
                     >
-                      <label htmlFor="auth-name" className="block text-xs font-medium text-[#53685A] mb-1.5">
+                      <label htmlFor="auth-name" className="block text-xs font-medium text-[var(--c-ink-muted)] mb-1.5">
                         Display name
                       </label>
                       <input
@@ -247,17 +251,17 @@ export function AuthPage() {
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
                         placeholder="Alex Rivera"
-                        className="w-full rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2.5 text-sm text-[#14261C] placeholder:text-[#8A9D90] focus:outline-none focus:border-[#16A34A] focus:ring-4 focus:ring-[#DCFCE7] transition-all"
+                        className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm"
                       />
                       {fieldErrors['displayName'] && (
-                        <p className="mt-1 text-xs text-red-600">{fieldErrors['displayName']}</p>
+                        <p className="mt-1 text-xs text-[var(--c-danger-text)]">{fieldErrors['displayName']}</p>
                       )}
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 <div>
-                  <label htmlFor="auth-email" className="block text-xs font-medium text-[#53685A] mb-1.5">
+                  <label htmlFor="auth-email" className="block text-xs font-medium text-[var(--c-ink-muted)] mb-1.5">
                     Email address
                   </label>
                   <input
@@ -267,15 +271,15 @@ export function AuthPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="w-full rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2.5 text-sm text-[#14261C] placeholder:text-[#8A9D90] focus:outline-none focus:border-[#16A34A] focus:ring-4 focus:ring-[#DCFCE7] transition-all"
+                    className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm"
                   />
                   {fieldErrors['email'] && (
-                    <p className="mt-1 text-xs text-red-600">{fieldErrors['email']}</p>
+                    <p className="mt-1 text-xs text-[var(--c-danger-text)]">{fieldErrors['email']}</p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="auth-password" className="block text-xs font-medium text-[#53685A] mb-1.5">
+                  <label htmlFor="auth-password" className="block text-xs font-medium text-[var(--c-ink-muted)] mb-1.5">
                     Password
                   </label>
                   <input
@@ -285,17 +289,17 @@ export function AuthPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'login' ? 'Your password' : 'At least 8 characters'}
-                    className="w-full rounded-xl border border-[#DCE5DA] bg-[#FAFAF6] px-3.5 py-2.5 text-sm text-[#14261C] placeholder:text-[#8A9D90] focus:outline-none focus:border-[#16A34A] focus:ring-4 focus:ring-[#DCFCE7] transition-all"
+                    className="w-full rounded-xl cadence-input px-3.5 py-2.5 text-sm"
                   />
                   {fieldErrors['password'] && (
-                    <p className="mt-1 text-xs text-red-600">{fieldErrors['password']}</p>
+                    <p className="mt-1 text-xs text-[var(--c-danger-text)]">{fieldErrors['password']}</p>
                   )}
                 </div>
 
                 {mode === 'register' && (
-                  <div className="flex items-center justify-between rounded-xl bg-[#FEFCE8] border border-[#FEF08A] px-3 py-2 text-xs text-[#53685A]">
+                  <div className="flex items-center justify-between rounded-xl bg-[var(--c-sun-soft)] border border-[var(--c-sun-border)] px-3 py-2 text-xs text-[var(--c-sun-text)]">
                     <span>Detected timezone</span>
-                    <span className="font-mono text-[#14261C] font-medium">{timezone}</span>
+                    <span className="font-mono font-semibold">{timezone}</span>
                   </div>
                 )}
 
@@ -304,7 +308,7 @@ export function AuthPage() {
                   whileTap={{ scale: 0.985 }}
                   type="submit"
                   disabled={submitting}
-                  className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm py-3 px-4 shadow-md shadow-[#15803D]/20 transition-colors disabled:opacity-60"
+                  className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--c-accent)] hover:bg-[var(--c-accent-hover)] text-white font-semibold text-sm py-3 px-4 shadow-lg shadow-[#16A34A]/25 transition-colors disabled:opacity-60"
                 >
                   {submitting
                     ? mode === 'login'
@@ -317,8 +321,8 @@ export function AuthPage() {
                 </motion.button>
               </form>
 
-              <div className="mt-6 pt-5 border-t border-[#EDF2EC] flex items-center gap-2 text-[11px] text-[#7B8E80]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
+              <div className="mt-6 pt-5 border-t border-[var(--c-border)] flex items-center gap-2 text-[11px] text-[var(--c-ink-soft)]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#22C55E] shrink-0" />
                 <span>In-memory JWT + HttpOnly refresh cookie rotation.</span>
               </div>
             </div>

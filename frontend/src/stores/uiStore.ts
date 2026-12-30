@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+export type ThemeMode = 'dark' | 'light';
+
 interface PendingTimerDraft {
   label: string;
   planItemId: string | null;
@@ -9,11 +11,14 @@ interface PendingTimerDraft {
 }
 
 interface UiState {
+  theme: ThemeMode;
   activeWorkspaceId: string | null;
   soundEnabled: boolean;
   soundVolume: number;
   browserAlertsEnabled: boolean;
   pendingTimerDraft: PendingTimerDraft | null;
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
   setActiveWorkspaceId: (id: string | null) => void;
   setSoundEnabled: (enabled: boolean) => void;
   setSoundVolume: (volume: number) => void;
@@ -24,11 +29,14 @@ interface UiState {
 export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
+      theme: 'dark',
       activeWorkspaceId: null,
       soundEnabled: true,
       soundVolume: 0.22,
       browserAlertsEnabled: false,
       pendingTimerDraft: null,
+      setTheme: (theme) => set({ theme }),
+      toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setActiveWorkspaceId: (activeWorkspaceId) => set({ activeWorkspaceId }),
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
       setSoundVolume: (soundVolume) => set({ soundVolume }),
@@ -38,6 +46,7 @@ export const useUiStore = create<UiState>()(
     {
       name: 'cadence-ui-prefs',
       partialize: (state) => ({
+        theme: state.theme,
         activeWorkspaceId: state.activeWorkspaceId,
         soundEnabled: state.soundEnabled,
         soundVolume: state.soundVolume,

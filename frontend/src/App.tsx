@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -13,6 +13,7 @@ import { useAuthStore } from './stores/authStore';
 import { useUiStore } from './stores/uiStore';
 import { useEventStream } from './hooks/useEventStream';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useThemeSync } from './hooks/useThemeSync';
 import { AppShell } from './components/AppShell';
 import { CadenceLogo } from './components/CadenceLogo';
 import { AuthPage } from './features/auth/AuthPage';
@@ -30,6 +31,7 @@ function AuthenticatedWorkspaceApp() {
   const activeWorkspaceId = useUiStore((s) => s.activeWorkspaceId);
   const setActiveWorkspaceId = useUiStore((s) => s.setActiveWorkspaceId);
   const personalWsId = useAuthStore((s) => s.personalWorkspaceId);
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   const workspacesQuery = useQuery({
     queryKey: ['workspaces'],
@@ -83,20 +85,35 @@ function AuthenticatedWorkspaceApp() {
       members={membersQuery.data ?? []}
       streamStatus={streamStatus}
       online={online}
+      inviteOpen={inviteOpen}
+      onOpenInvite={() => setInviteOpen(true)}
+      onCloseInvite={() => setInviteOpen(false)}
     >
       {!activeWorkspace ? (
-        <div className="cadence-card p-10 text-center text-sm text-[#53685A] animate-pulse">
+        <div className="cadence-card p-10 text-center text-sm text-[var(--c-ink-muted)] animate-pulse">
           Loading your workspace…
         </div>
       ) : (
         <Routes>
           <Route
             path="/"
-            element={<HubPage workspace={activeWorkspace} members={membersQuery.data ?? []} />}
+            element={
+              <HubPage
+                workspace={activeWorkspace}
+                members={membersQuery.data ?? []}
+                onOpenInvite={() => setInviteOpen(true)}
+              />
+            }
           />
           <Route
             path="/feed"
-            element={<TeamFeedPage workspace={activeWorkspace} members={membersQuery.data ?? []} />}
+            element={
+              <TeamFeedPage
+                workspace={activeWorkspace}
+                members={membersQuery.data ?? []}
+                onOpenInvite={() => setInviteOpen(true)}
+              />
+            }
           />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
@@ -108,6 +125,8 @@ function AuthenticatedWorkspaceApp() {
 }
 
 export function App() {
+  useThemeSync();
+  const theme = useUiStore((s) => s.theme);
   const accessToken = useAuthStore((s) => s.accessToken);
   const hydrated = useAuthStore((s) => s.hydrated);
   const location = useLocation();
@@ -123,7 +142,7 @@ export function App() {
         <div className="animate-pulse">
           <CadenceLogo size={42} />
         </div>
-        <p className="text-xs font-medium text-[#7B8E80]">Restoring your session…</p>
+        <p className="text-xs font-medium text-[var(--c-ink-soft)]">Restoring your session…</p>
       </div>
     );
   }
@@ -132,11 +151,12 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <Toaster
         position="bottom-right"
+        theme={theme}
         richColors
         toastOptions={{
           style: {
             borderRadius: '14px',
-            borderColor: '#E4EBE2',
+            borderColor: 'var(--c-border)',
             fontFamily: 'var(--font-sans)',
           },
         }}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Flame, Snowflake, Sparkles, Users } from 'lucide-react';
+import { Flame, Snowflake, Sparkles, UserPlus, Users } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import {
   TodayStandupSchema,
@@ -17,9 +17,10 @@ import { StandupCard } from '../features/standup/StandupCard';
 interface HubPageProps {
   workspace: WorkspaceSummary;
   members: WorkspaceMember[];
+  onOpenInvite: () => void;
 }
 
-export function HubPage({ workspace, members }: HubPageProps) {
+export function HubPage({ workspace, members, onOpenInvite }: HubPageProps) {
   const user = useAuthStore((s) => s.user);
   const [livePlanItems, setLivePlanItems] = useState<PlanItem[]>([]);
 
@@ -42,41 +43,53 @@ export function HubPage({ workspace, members }: HubPageProps) {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative overflow-hidden rounded-[1.75rem] border border-[#E4EBE2] bg-white shadow-xs"
+        className="relative overflow-hidden rounded-[1.75rem] border border-[var(--c-border)] bg-[var(--c-surface)] shadow-sm"
       >
         <img
           src="/images/cadence-banner.jpg"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-right opacity-90 pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover object-right opacity-85 dark:opacity-22 pointer-events-none select-none"
         />
-        <div className="relative px-6 py-5 sm:px-8 sm:py-6 flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-[#FCFCF9]/95 via-[#FCFCF9]/75 to-transparent">
+        <div
+          className="relative px-6 py-5 sm:px-8 sm:py-6 flex flex-wrap items-center justify-between gap-4"
+          style={{ background: 'var(--c-banner-scrim)' }}
+        >
           <div>
-            <p className="text-xs font-medium text-[#15803D] inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#EAB308]" />
+            <p className="text-xs font-medium text-[var(--c-accent-text)] inline-flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
               {workspace.isPersonal ? 'Personal sanctuary' : workspace.name}
             </p>
-            <h1 className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight text-[#14261C]">
+            <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--c-ink)]">
               {getGreeting()}, {firstName}
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-white/95 backdrop-blur-sm border border-[#FDE047] px-3.5 py-2 shadow-xs">
-              <Flame className="w-4 h-4 text-[#EAB308]" />
-              <span className="text-sm font-semibold tabular-nums text-[#14261C]">
+            <div className="inline-flex items-center gap-2 rounded-2xl bg-[var(--c-surface)]/90 backdrop-blur-sm border border-[var(--c-sun-border)] px-3.5 py-2">
+              <Flame className="w-4 h-4 text-[#FACC15]" />
+              <span className="text-sm font-semibold tabular-nums text-[var(--c-ink)]">
                 {user?.currentStreak ?? 0}d
               </span>
-              <span className="text-xs text-[#7B8E80]">streak</span>
+              <span className="text-xs text-[var(--c-ink-soft)]">streak</span>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-2xl bg-white/95 backdrop-blur-sm border border-[#BBF7D0] px-3.5 py-2 shadow-xs">
-              <Snowflake className="w-4 h-4 text-[#16A34A]" />
-              <span className="text-sm font-semibold tabular-nums text-[#14261C]">
+            <div className="inline-flex items-center gap-1.5 rounded-2xl bg-[var(--c-surface)]/90 backdrop-blur-sm border border-[var(--c-accent-border)] px-3.5 py-2">
+              <Snowflake className="w-4 h-4 text-[#22C55E]" />
+              <span className="text-sm font-semibold tabular-nums text-[var(--c-ink)]">
                 {user?.streakFreezes ?? 0}/2
               </span>
-              <span className="text-xs text-[#7B8E80]">freezes</span>
+              <span className="text-xs text-[var(--c-ink-soft)]">freezes</span>
             </div>
+
+            <button
+              type="button"
+              onClick={onOpenInvite}
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-[var(--c-sun-soft)] hover:brightness-95 border border-[var(--c-sun-border)] px-3.5 py-2 text-xs font-semibold text-[var(--c-sun-text)] transition-all"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              Invite team
+            </button>
           </div>
         </div>
       </motion.section>
@@ -86,10 +99,10 @@ export function HubPage({ workspace, members }: HubPageProps) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="rounded-2xl bg-white border border-[#E4EBE2] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          className="rounded-2xl bg-[var(--c-surface)] border border-[var(--c-border)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
-          <div className="flex items-center gap-2 text-xs font-medium text-[#53685A]">
-            <Users className="w-4 h-4 text-[#15803D]" />
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--c-ink-muted)]">
+            <Users className="w-4 h-4 text-[#22C55E]" />
             <span>
               {focusingMembers.length > 0
                 ? `${focusingMembers.length} teammate${focusingMembers.length === 1 ? '' : 's'} currently in focus`
@@ -107,19 +120,19 @@ export function HubPage({ workspace, members }: HubPageProps) {
                   key={m.userId}
                   className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs ${
                     running
-                      ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#14532D]'
-                      : 'bg-[#FAFAF6] border-[#E4EBE2] text-[#53685A]'
+                      ? 'bg-[var(--c-accent-soft)] border-[var(--c-accent-border)] text-[var(--c-accent-text)]'
+                      : 'bg-[var(--c-surface-soft)] border-[var(--c-border)] text-[var(--c-ink-muted)]'
                   }`}
                 >
                   <span
-                    className={`w-5 h-5 rounded-full text-[10px] font-semibold flex items-center justify-center ${
-                      running ? 'bg-[#15803D] text-white' : 'bg-[#FEF9C3] text-[#14261C]'
+                    className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                      running ? 'bg-[#16A34A] text-white' : 'bg-[var(--c-sun-soft)] text-[var(--c-sun-text)]'
                     }`}
                   >
                     {getInitials(m.displayName)}
                   </span>
-                  <span className="font-medium">{m.displayName.split(' ')[0]}</span>
-                  {running && <span className="opacity-80 tabular-nums">· {minsLeft}m</span>}
+                  <span className="font-medium text-[var(--c-ink)]">{m.displayName.split(' ')[0]}</span>
+                  {running && <span className="opacity-85 tabular-nums">· {minsLeft}m</span>}
                 </div>
               );
             })}
@@ -142,10 +155,10 @@ export function HubPage({ workspace, members }: HubPageProps) {
         <div className="xl:col-span-7">
           {todayQuery.isLoading ? (
             <div className="cadence-card p-8 space-y-4 animate-pulse">
-              <div className="h-5 w-40 rounded-lg bg-[#E7EFE5]" />
-              <div className="h-24 w-full rounded-2xl bg-[#F3F7F2]" />
-              <div className="h-12 w-full rounded-2xl bg-[#F3F7F2]" />
-              <div className="h-12 w-full rounded-2xl bg-[#F3F7F2]" />
+              <div className="h-5 w-40 rounded-lg bg-[var(--c-surface-soft)]" />
+              <div className="h-24 w-full rounded-2xl bg-[var(--c-surface-soft)]" />
+              <div className="h-12 w-full rounded-2xl bg-[var(--c-surface-soft)]" />
+              <div className="h-12 w-full rounded-2xl bg-[var(--c-surface-soft)]" />
             </div>
           ) : todayQuery.data ? (
             <StandupCard
@@ -156,7 +169,7 @@ export function HubPage({ workspace, members }: HubPageProps) {
               onPlanChange={setLivePlanItems}
             />
           ) : (
-            <div className="cadence-card p-8 text-center text-sm text-[#53685A]">
+            <div className="cadence-card p-8 text-center text-sm text-[var(--c-ink-muted)]">
               Unable to load today&apos;s standup. Please refresh.
             </div>
           )}

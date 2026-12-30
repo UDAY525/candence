@@ -15,7 +15,7 @@ export function CadenceLogo({ size = 32, showWordmark = true, className = '' }: 
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="shrink-0 drop-shadow-[0_2px_8px_rgba(22,163,74,0.28)]"
       >
         <rect width="64" height="64" rx="18" fill="#15803D" />
         <rect x="26" y="7" width="12" height="4.5" rx="2.25" fill="#FDE047" />
@@ -36,7 +36,10 @@ export function CadenceLogo({ size = 32, showWordmark = true, className = '' }: 
         <path d="M18.4 44.2c0-4.8 3.6-8.4 8.1-8.4 4.5 0 8.1 3.6 8.1 8.4" fill="#FFFFFF" />
       </svg>
       {showWordmark && (
-        <span className="font-semibold tracking-tight text-[#14261C] text-[1.08rem]">
+        <span
+          className="font-bold tracking-tight text-[var(--c-ink)] text-[1.08rem]"
+          style={{ fontFamily: 'var(--font-heading)' }}
+        >
           Cadence
         </span>
       )}
